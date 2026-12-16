@@ -49,7 +49,7 @@
 
     <div class="section level2">
 <h2 class="page-header" data-toc-text="0.3-0" id="amor-03-0-dev">AMOR 0.3-0 (dev)<a class="anchor" aria-label="anchor" href="#amor-03-0-dev"></a></h2>
-<p><strong>Breaking change:</strong> Dataset objects are now built from tibbles with explicit ID columns instead of row names. Only <code>create_dataset</code> and its accessors, <code>beta_diversity</code>, <code>clean</code>, <code>collapse_matrix</code>, <code>get_tax_level</code>, <code>collapse_by_taxonomy</code>, <code>find_good_samples</code>, <code>find_measurable_taxa</code>, <code>filter_dataset</code> and <code>heatgg</code> have been updated so far.</p>
+<p><strong>Breaking change:</strong> Dataset objects are now built from tibbles with explicit ID columns instead of row names. Only <code>create_dataset</code> and its accessors, <code>beta_diversity</code>, <code>clean</code>, <code>collapse_matrix</code>, <code>get_tax_level</code>, <code>collapse_by_taxonomy</code>, <code>find_good_samples</code>, <code>find_measurable_taxa</code>, <code>filter_dataset</code>, <code>heatgg</code> and <code>normalize</code> have been updated so far.</p>
 <ol style="list-style-type: decimal"><li>
 <code>create_dataset</code> now stores <code>Tab</code>, <code>Map</code> and <code>Tax</code> as tibbles. <code>Tab</code> and <code>Tax</code> require a <code>taxon_id</code> column, and <code>Map</code> a <code>sample_id</code> column. IDs are checked for missing and duplicated values, and sample/taxon sets must match across tables. <code>Map</code> and <code>Tax</code> rows are reordered to follow <code>Tab</code>.</li>
 <li>Legacy inputs (row-named matrix/data.frames) are converted with a message.</li>
@@ -90,6 +90,8 @@
 <code>heatgg</code> uses <code><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">tidyr::pivot_longer</a></code> instead of <code><a href="https://rdrr.io/pkg/reshape2/man/melt.html" class="external-link">reshape2::melt</a></code>, and no longer uses ggplot2 functions deprecated in ggplot2 4.0 (<code>aes_string</code>, <code>facet_grid(facets = )</code>, <code>trans =</code>). <code>tidyr</code> and <code>cowplot</code> were added to Imports and ggplot2 &gt;= 3.5.0 is required.</li>
 <li>
 <code>heatgg</code> accepts <code>distfun = beta_diversity</code> to cluster with Bray-Curtis dissimilarities (applied to rows automatically), and gives a clear error when the distances contain missing values (e.g. two taxa without counts). New <code>hclust.method</code> argument passed to <code>hclust</code> (default “complete”, as before). Facets that split samples by rows (e.g. <code>fraction ~ .</code>) can now be combined with <code>cluster = "taxa"</code>.</li>
+<li>
+<code>normalize</code> works with tibble-based Datasets. By default (<code>norm = NULL</code>) it now divides each sample by its total abundance, giving relative frequencies; <code>norm</code> can also be the name of a numeric Map variable or a numeric vector. It no longer multiplies by 100: use the new <code>scale</code> argument (e.g. <code>scale = 100</code> for percentages). Zero or missing normalization values give an error naming the samples. Might break backwards compatibility.</li>
 <li>Fixed matrix checking in <code>collapse_by_taxonomy</code>, <code>pool_samples</code>, and <code>rarefaction</code> (Issue <a href="https://github.com/surh/AMOR/issues/32" class="external-link uri">https://github.com/surh/AMOR/issues/32</a>).</li>
 </ol></div>
     <div class="section level2">

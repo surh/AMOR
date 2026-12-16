@@ -3,7 +3,7 @@
 ID columns instead of row names. Only `create_dataset` and its accessors,
 `beta_diversity`, `clean`, `collapse_matrix`, `get_tax_level`,
 `collapse_by_taxonomy`, `find_good_samples`, `find_measurable_taxa`,
-`filter_dataset` and `heatgg` have been updated so far.
+`filter_dataset`, `heatgg` and `normalize` have been updated so far.
 
 1. `create_dataset` now stores `Tab`, `Map` and `Tax` as tibbles. `Tab` and
 `Tax` require a `taxon_id` column, and `Map` a `sample_id` column. IDs are
@@ -89,7 +89,13 @@ the distances contain missing values (e.g. two taxa without counts). New
 `hclust.method` argument passed to `hclust` (default "complete", as before).
 Facets that split samples by rows (e.g. `fraction ~ .`) can now be combined
 with `cluster = "taxa"`.
-24. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+24. `normalize` works with tibble-based Datasets. By default (`norm = NULL`)
+it now divides each sample by its total abundance, giving relative
+frequencies; `norm` can also be the name of a numeric Map variable or a
+numeric vector. It no longer multiplies by 100: use the new `scale` argument
+(e.g. `scale = 100` for percentages). Zero or missing normalization values
+give an error naming the samples. Might break backwards compatibility.
+25. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2
