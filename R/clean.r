@@ -47,13 +47,8 @@ clean <- function(Dat, verbose = TRUE){
   samples_to_keep <- colSums(tab) > 0
   taxons_to_keep <- rowSums(tab) > 0
 
-  # Map and Tax follow the order of Tab (enforced by create_dataset)
-  Tab <- Dat$Tab[taxons_to_keep,
-                 c("taxon_id", samples(Dat)[samples_to_keep]), drop = FALSE]
-  Map <- Dat$Map[samples_to_keep, , drop = FALSE]
-  Tax <- Dat$Tax[taxons_to_keep, , drop = FALSE]
-
-  res <- create_dataset(Tab = Tab, Map = Map, Tax = Tax)
+  res <- .subset_dataset(Dat, keep_samples = samples_to_keep,
+                         keep_taxa = taxons_to_keep)
 
   if(verbose){
     cat(sum(!samples_to_keep), "samples removed\n")

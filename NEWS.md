@@ -1,8 +1,9 @@
 # AMOR 0.3-0 (dev)
 **Breaking change:** Dataset objects are now built from tibbles with explicit
 ID columns instead of row names. Only `create_dataset` and its accessors,
-`beta_diversity`, `clean`, `collapse_matrix`, `get_tax_level` and
-`collapse_by_taxonomy` have been updated so far.
+`beta_diversity`, `clean`, `collapse_matrix`, `get_tax_level`,
+`collapse_by_taxonomy`, `find_good_samples`, `find_measurable_taxa` and
+`filter_dataset` have been updated so far.
 
 1. `create_dataset` now stores `Tab`, `Map` and `Tax` as tibbles. `Tab` and
 `Tax` require a `taxon_id` column, and `Map` a `sample_id` column. IDs are
@@ -40,7 +41,27 @@ within groups, and holds the truncated `Taxonomy` when collapsing by level.
 tibble or a matrix, checks consistency with `create_dataset`, and returns the
 collapsed table in the same format it received. Might break backwards
 compatibility.
-13. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+13. `measurable_taxa` was renamed to `find_measurable_taxa`.
+`measurable_taxa` (and the already deprecated `findGoodOTUs`) still work with
+their old behaviour, but emit a deprecation warning and will be removed in a
+future version. `findGoodSamples` is now exported, also deprecated in favour
+of `find_good_samples`. See `?"AMOR-deprecated"`.
+14. `find_good_samples` and `find_measurable_taxa` are now generic utilities
+that accept a Dataset, a Tab tibble or a matrix, and return a logical vector
+named by sample or taxon. `find_measurable_taxa` no longer has `table` and
+`clean` arguments, and returns an all-`FALSE` vector instead of `NULL` when no
+taxon passes. Arguments are validated, and a stray `print` in method `AbsProp`
+was removed.
+15. `find_good_samples` now keeps samples with at least `min_counts` counts
+(`>=`, previously `>`), matching its documentation, and `min_counts` defaults
+to 1. Might break backwards compatibility.
+16. New `filter_dataset` function that removes samples with
+`find_good_samples` and then taxa with `find_measurable_taxa` (computed on the
+remaining samples), optionally followed by `clean`. All parameters of both
+functions can be set, and either filter can be turned off.
+17. Fixed broken `@aliases` in `find_good_samples` documentation, which
+created a duplicated `samples` help alias.
+18. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2

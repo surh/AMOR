@@ -1,0 +1,114 @@
+#' Deprecated functions in AMOR
+#'
+#' These functions still work but will be removed in a future version.
+#' Each one emits a deprecation warning.
+#'
+#' \describe{
+#' \item{\code{measurable_taxa}}{Use \code{\link{find_measurable_taxa}} to
+#' get the logical index of measurable taxa, and \code{\link{filter_dataset}}
+#' (with \code{filter_samples = FALSE}) to get the filtered Dataset. It keeps
+#' its old behaviour: with \code{table = TRUE} (default) it returns the
+#' filtered table (same class as the input) or Dataset; with
+#' \code{table = FALSE} it returns the logical index.}
+#' \item{\code{findGoodOTUs}}{Same as \code{measurable_taxa}.}
+#' \item{\code{findGoodSamples}}{Use \code{\link{find_good_samples}}.}
+#' }
+#'
+#' @param x,Tab,Dat The abundance data: a Dataset, a Tab tibble or a
+#' matrix. \code{Tab} and \code{Dat} are the argument names used by the old
+#' \code{measurable_taxa} methods.
+#' @param min_reads_otu,min_samples_otu,method See
+#' \code{\link{find_measurable_taxa}}.
+#' @param table Logical. If \code{TRUE} return the filtered data, otherwise
+#' the logical index.
+#' @param clean Logical. For Datasets with \code{table = TRUE}, whether to
+#' apply \code{\link{clean}} to the result.
+#' @param ... Arguments passed to the replacement function.
+#'
+#' @name AMOR-deprecated
+#' @aliases measurable_taxa findGoodOTUs findGoodSamples
+#'
+#' @examples
+#' data(Rhizo)
+#' data(Rhizo.map)
+#' Dat <- create_dataset(Rhizo, Rhizo.map)
+#'
+#' # Old
+#' Dat.old <- suppressWarnings(measurable_taxa(Dat))
+#' # New
+#' Dat.new <- filter_dataset(Dat, filter_samples = FALSE)
+#' identical(Dat.old, Dat.new)
+NULL
+
+#' @rdname AMOR-deprecated
+#' @export
+measurable_taxa <- function(x, Tab, Dat, min_reads_otu = 25,
+                            min_samples_otu = 5,
+                            method = c("absolute", "AbsProp"),
+                            table = TRUE, clean = TRUE){
+  .Deprecated("find_measurable_taxa", package = "AMOR",
+              msg = paste("'measurable_taxa' is deprecated and will be",
+                          "removed in a future version. Use",
+                          "'find_measurable_taxa' (logical index) or",
+                          "'filter_dataset' (filtered Dataset) instead."))
+  .measurable_taxa(x, Tab, Dat, min_reads_otu = min_reads_otu,
+                   min_samples_otu = min_samples_otu, method = method,
+                   table = table, clean = clean)
+}
+
+#' @rdname AMOR-deprecated
+#' @export
+findGoodOTUs <- function(x, Tab, Dat, min_reads_otu = 25,
+                         min_samples_otu = 5,
+                         method = c("absolute", "AbsProp"),
+                         table = TRUE, clean = TRUE){
+  .Deprecated("find_measurable_taxa", package = "AMOR",
+              msg = paste("'findGoodOTUs' is deprecated and will be",
+                          "removed in a future version. Use",
+                          "'find_measurable_taxa' (logical index) or",
+                          "'filter_dataset' (filtered Dataset) instead."))
+  .measurable_taxa(x, Tab, Dat, min_reads_otu = min_reads_otu,
+                   min_samples_otu = min_samples_otu, method = method,
+                   table = table, clean = clean)
+}
+
+#' @rdname AMOR-deprecated
+#' @export
+findGoodSamples <- function(...){
+  .Deprecated("find_good_samples", package = "AMOR",
+              msg = paste("'findGoodSamples' is deprecated and will be",
+                          "removed in a future version. Use",
+                          "'find_good_samples' instead."))
+  find_good_samples(...)
+}
+
+# Old behaviour of measurable_taxa, implemented with the new functions
+.measurable_taxa <- function(x, Tab, Dat, min_reads_otu, min_samples_otu,
+                             method, table, clean){
+  if(missing(x)){
+    if(!missing(Dat)){
+      x <- Dat
+    }else if(!missing(Tab)){
+      x <- Tab
+    }else{
+      stop("ERROR: no abundance data given.", call. = FALSE)
+    }
+  }
+  method <- match.arg(method, c("absolute", "AbsProp"))
+
+  if(!table){
+    return(find_measurable_taxa(x, min_reads_otu = min_reads_otu,
+                                min_samples_otu = min_samples_otu,
+                                method = method))
+  }
+  if(inherits(x, "Dataset")){
+    return(filter_dataset(x, filter_samples = FALSE, filter_taxa = TRUE,
+                          min_reads_otu = min_reads_otu,
+                          min_samples_otu = min_samples_otu,
+                          method = method, clean = clean))
+  }
+  index <- find_measurable_taxa(x, min_reads_otu = min_reads_otu,
+                                min_samples_otu = min_samples_otu,
+                                method = method)
+  x[index, , drop = FALSE]
+}

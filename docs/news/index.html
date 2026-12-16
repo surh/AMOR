@@ -49,7 +49,7 @@
 
     <div class="section level2">
 <h2 class="page-header" data-toc-text="0.3-0" id="amor-03-0-dev">AMOR 0.3-0 (dev)<a class="anchor" aria-label="anchor" href="#amor-03-0-dev"></a></h2>
-<p><strong>Breaking change:</strong> Dataset objects are now built from tibbles with explicit ID columns instead of row names. Only <code>create_dataset</code> and its accessors, <code>beta_diversity</code>, <code>clean</code>, <code>collapse_matrix</code>, <code>get_tax_level</code> and <code>collapse_by_taxonomy</code> have been updated so far.</p>
+<p><strong>Breaking change:</strong> Dataset objects are now built from tibbles with explicit ID columns instead of row names. Only <code>create_dataset</code> and its accessors, <code>beta_diversity</code>, <code>clean</code>, <code>collapse_matrix</code>, <code>get_tax_level</code>, <code>collapse_by_taxonomy</code>, <code>find_good_samples</code>, <code>find_measurable_taxa</code> and <code>filter_dataset</code> have been updated so far.</p>
 <ol style="list-style-type: decimal"><li>
 <code>create_dataset</code> now stores <code>Tab</code>, <code>Map</code> and <code>Tax</code> as tibbles. <code>Tab</code> and <code>Tax</code> require a <code>taxon_id</code> column, and <code>Map</code> a <code>sample_id</code> column. IDs are checked for missing and duplicated values, and sample/taxon sets must match across tables. <code>Map</code> and <code>Tax</code> rows are reordered to follow <code>Tab</code>.</li>
 <li>Legacy inputs (row-named matrix/data.frames) are converted with a message.</li>
@@ -70,6 +70,14 @@
 <code>get_tax_level</code> is now a generic function. It accepts a Tax tibble, a Dataset, or a character vector of taxonomy strings, always returns a character vector, and returns <code>"unclassified"</code> for missing taxonomy.</li>
 <li>
 <code>collapse_by_taxonomy</code> is now Dataset-first. The Dataset method always returns a Dataset (previously a matrix when there was no <code>Map</code>). Its <code>Tax</code> has the group names as <code>taxon_id</code>, keeps the original Tax columns that are constant within groups, and holds the truncated <code>Taxonomy</code> when collapsing by level. <code>Group</code> can now be a vector without a Tax. The default method accepts a Tab tibble or a matrix, checks consistency with <code>create_dataset</code>, and returns the collapsed table in the same format it received. Might break backwards compatibility.</li>
+<li>
+<code>measurable_taxa</code> was renamed to <code>find_measurable_taxa</code>. <code>measurable_taxa</code> (and the already deprecated <code>findGoodOTUs</code>) still work with their old behaviour, but emit a deprecation warning and will be removed in a future version. <code>findGoodSamples</code> is now exported, also deprecated in favour of <code>find_good_samples</code>. See <code><a href="../reference/AMOR-deprecated.html">?"AMOR-deprecated"</a></code>.</li>
+<li>
+<code>find_good_samples</code> and <code>find_measurable_taxa</code> are now generic utilities that accept a Dataset, a Tab tibble or a matrix, and return a logical vector named by sample or taxon. <code>find_measurable_taxa</code> no longer has <code>table</code> and <code>clean</code> arguments, and returns an all-<code>FALSE</code> vector instead of <code>NULL</code> when no taxon passes. Arguments are validated, and a stray <code>print</code> in method <code>AbsProp</code> was removed.</li>
+<li>
+<code>find_good_samples</code> now keeps samples with at least <code>min_counts</code> counts (<code>&gt;=</code>, previously <code>&gt;</code>), matching its documentation, and <code>min_counts</code> defaults to 1. Might break backwards compatibility.</li>
+<li>New <code>filter_dataset</code> function that removes samples with <code>find_good_samples</code> and then taxa with <code>find_measurable_taxa</code> (computed on the remaining samples), optionally followed by <code>clean</code>. All parameters of both functions can be set, and either filter can be turned off.</li>
+<li>Fixed broken <code>@aliases</code> in <code>find_good_samples</code> documentation, which created a duplicated <code>samples</code> help alias.</li>
 <li>Fixed matrix checking in <code>collapse_by_taxonomy</code>, <code>pool_samples</code>, and <code>rarefaction</code> (Issue <a href="https://github.com/surh/AMOR/issues/32" class="external-link uri">https://github.com/surh/AMOR/issues/32</a>).</li>
 </ol></div>
     <div class="section level2">

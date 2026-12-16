@@ -97,3 +97,34 @@
 .matrix_to_tab <- function(m){
   tibble::as_tibble(m, rownames = "taxon_id")
 }
+
+# Get a numeric abundance matrix (taxa as rows, samples as columns) from a
+# Dataset, a Tab tibble (taxon_id column) or a matrix-like object
+.abundance_matrix <- function(x, arg_name = "x"){
+  if(inherits(x, "Dataset")){
+    m <- .tab_matrix(x$Tab)
+  }else if(is.data.frame(x) && "taxon_id" %in% colnames(x)){
+    m <- .tab_matrix(x)
+  }else{
+    m <- as.matrix(x)
+  }
+  if(!is.numeric(m)){
+    stop("ERROR: ", arg_name, " must be a Dataset, a tibble with a ",
+         "'taxon_id' column and numeric sample columns, or a numeric matrix.",
+         call. = FALSE)
+  }
+  m
+}
+
+# Subset a Dataset with logical vectors over its samples and taxa. Map and
+# Tax follow the order of Tab (enforced by create_dataset), so their rows
+# are subset with the same vectors.
+.subset_dataset <- function(Dat, keep_samples = TRUE, keep_taxa = TRUE){
+  keep_samples <- rep_len(keep_samples, length(samples(Dat)))
+  keep_taxa <- rep_len(keep_taxa, length(taxa(Dat)))
+  Tab <- Dat$Tab[keep_taxa, c("taxon_id", samples(Dat)[keep_samples]),
+                 drop = FALSE]
+  Map <- Dat$Map[keep_samples, , drop = FALSE]
+  Tax <- Dat$Tax[keep_taxa, , drop = FALSE]
+  create_dataset(Tab = Tab, Map = Map, Tax = Tax)
+}

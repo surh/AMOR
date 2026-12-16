@@ -6,7 +6,8 @@ reference:
       - collapse_by_taxonomy
       - create_dataset
       - find_good_samples
-      - measurable_taxa
+      - find_measurable_taxa
+      - filter_dataset
       - normalize
       - remove_samples
       - remove_taxons
@@ -47,6 +48,7 @@ reference:
     desc: "Miscellaneous functions."
     contents:
       - AMOR-package
+      - AMOR-deprecated
       - collapse_matrix
       - get_tax_level
       - total_richness
