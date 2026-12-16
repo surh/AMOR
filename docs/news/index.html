@@ -49,7 +49,7 @@
 
     <div class="section level2">
 <h2 class="page-header" data-toc-text="0.3-0" id="amor-03-0-dev">AMOR 0.3-0 (dev)<a class="anchor" aria-label="anchor" href="#amor-03-0-dev"></a></h2>
-<p><strong>Breaking change:</strong> Dataset objects are now built from tibbles with explicit ID columns instead of row names. Only <code>create_dataset</code> and its accessors, <code>beta_diversity</code> and <code>clean</code> have been updated so far.</p>
+<p><strong>Breaking change:</strong> Dataset objects are now built from tibbles with explicit ID columns instead of row names. Only <code>create_dataset</code> and its accessors, <code>beta_diversity</code>, <code>clean</code>, <code>collapse_matrix</code>, <code>get_tax_level</code> and <code>collapse_by_taxonomy</code> have been updated so far.</p>
 <ol style="list-style-type: decimal"><li>
 <code>create_dataset</code> now stores <code>Tab</code>, <code>Map</code> and <code>Tax</code> as tibbles. <code>Tab</code> and <code>Tax</code> require a <code>taxon_id</code> column, and <code>Map</code> a <code>sample_id</code> column. IDs are checked for missing and duplicated values, and sample/taxon sets must match across tables. <code>Map</code> and <code>Tax</code> rows are reordered to follow <code>Tab</code>.</li>
 <li>Legacy inputs (row-named matrix/data.frames) are converted with a message.</li>
@@ -64,6 +64,12 @@
 <code>beta_diversity</code> is now a generic function with a <code>Dataset</code> method. The default method also accepts a tibble in the <code>Tab</code> format (<code>taxon_id</code> column plus one numeric column per sample). The returned <code>dist</code> object is labelled with the sample names.</li>
 <li>
 <code>clean</code> works with tibble-based Datasets. Its example no longer depends on <code>remove_samples</code> and <code>remove_taxons</code>.</li>
+<li>
+<code>collapse_matrix</code> was rewritten in base R (<code>apply</code>/<code>tapply</code>) and moved to <code>R/collapse.r</code>. It now errors on missing values in <code>groups</code> instead of crashing, keeps the group name when everything collapses into a single group, and drops unused factor levels. <code>plyr</code> is no longer a dependency.</li>
+<li>
+<code>get_tax_level</code> is now a generic function. It accepts a Tax tibble, a Dataset, or a character vector of taxonomy strings, always returns a character vector, and returns <code>"unclassified"</code> for missing taxonomy.</li>
+<li>
+<code>collapse_by_taxonomy</code> is now Dataset-first. The Dataset method always returns a Dataset (previously a matrix when there was no <code>Map</code>). Its <code>Tax</code> has the group names as <code>taxon_id</code>, keeps the original Tax columns that are constant within groups, and holds the truncated <code>Taxonomy</code> when collapsing by level. <code>Group</code> can now be a vector without a Tax. The default method accepts a Tab tibble or a matrix, checks consistency with <code>create_dataset</code>, and returns the collapsed table in the same format it received. Might break backwards compatibility.</li>
 <li>Fixed matrix checking in <code>collapse_by_taxonomy</code>, <code>pool_samples</code>, and <code>rarefaction</code> (Issue <a href="https://github.com/surh/AMOR/issues/32" class="external-link uri">https://github.com/surh/AMOR/issues/32</a>).</li>
 </ol></div>
     <div class="section level2">

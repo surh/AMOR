@@ -14,6 +14,8 @@ S3method(collapse_by_taxonomy,Dataset)
 S3method(collapse_by_taxonomy,default)
 S3method(compare_site_diversity,Dataset)
 S3method(compare_site_diversity,default)
+S3method(get_tax_level,Dataset)
+S3method(get_tax_level,default)
 S3method(heatgg,Dataset)
 S3method(heatgg,default)
 S3method(measurable_taxa,Dataset)
@@ -76,8 +78,4 @@ export(theme_blackbox)
 export(total_richness)
 export(variables)
 export(write.qiime)
-importFrom(plyr,
-  aaply,
-  daply
-)
 importFrom(stats,as.dist)

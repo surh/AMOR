@@ -1,7 +1,8 @@
 # AMOR 0.3-0 (dev)
 **Breaking change:** Dataset objects are now built from tibbles with explicit
 ID columns instead of row names. Only `create_dataset` and its accessors,
-`beta_diversity` and `clean` have been updated so far.
+`beta_diversity`, `clean`, `collapse_matrix`, `get_tax_level` and
+`collapse_by_taxonomy` have been updated so far.
 
 1. `create_dataset` now stores `Tab`, `Map` and `Tax` as tibbles. `Tab` and
 `Tax` require a `taxon_id` column, and `Map` a `sample_id` column. IDs are
@@ -24,7 +25,22 @@ plus one numeric column per sample). The returned `dist` object is labelled
 with the sample names.
 9. `clean` works with tibble-based Datasets. Its example no longer depends on
 `remove_samples` and `remove_taxons`.
-10. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+10. `collapse_matrix` was rewritten in base R (`apply`/`tapply`) and moved to
+`R/collapse.r`. It now errors on missing values in `groups` instead of
+crashing, keeps the group name when everything collapses into a single group,
+and drops unused factor levels. `plyr` is no longer a dependency.
+11. `get_tax_level` is now a generic function. It accepts a Tax tibble, a
+Dataset, or a character vector of taxonomy strings, always returns a character
+vector, and returns `"unclassified"` for missing taxonomy.
+12. `collapse_by_taxonomy` is now Dataset-first. The Dataset method always
+returns a Dataset (previously a matrix when there was no `Map`). Its `Tax` has
+the group names as `taxon_id`, keeps the original Tax columns that are constant
+within groups, and holds the truncated `Taxonomy` when collapsing by level.
+`Group` can now be a vector without a Tax. The default method accepts a Tab
+tibble or a matrix, checks consistency with `create_dataset`, and returns the
+collapsed table in the same format it received. Might break backwards
+compatibility.
+13. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2

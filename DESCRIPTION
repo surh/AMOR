@@ -9,7 +9,6 @@ Depends:
     reshape2(>= 1.2.2),
     grid(>= 3.0.2)
 Imports:
-    plyr (>= 1.8-4),
     stats,
     tibble (>= 3.0.0)
 Suggests:
