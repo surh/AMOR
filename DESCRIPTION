@@ -7,8 +7,7 @@ Depends:
     ggplot2(>= 0.9.3.1),
     ggdendro(>= 0.1-15),
     reshape2(>= 1.2.2),
-    grid(>= 3.0.2),
-    MASS
+    grid(>= 3.0.2)
 Imports:
     plyr (>= 1.8-4),
     tibble (>= 3.0.0)

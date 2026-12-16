@@ -33,16 +33,11 @@ reference:
     desc: "Functions for statistical analysis."
     contents:
       - beta_diversity
-      - bootstrap_glm
       - compare_site_diversity
-      - matrix_glm
-      - matrix_glmNB
       - PCA
       - PCO
       - site_diversity
       - subset.Dataset
-      - summary.bootglm
-      - summary.matrix.glm
   - title: "I/O"
     desc: "Functions for reading and writing data."
     contents:
@@ -54,7 +49,6 @@ reference:
       - AMOR-package
       - collapse_matrix
       - get_tax_level
-      - print.summary.bootglm
       - total_richness
   - title: "Data"
     desc: "Data objects"

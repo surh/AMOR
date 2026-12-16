@@ -14,7 +14,11 @@ metadata is stored only once.
 5. Example data `Rhizo`, `Rhizo.map` and `Rhizo.tax` converted to tibbles
 and documented. `Rhizo.tax` replaces the `ID` column with `taxon_id`.
 6. Fixed `print.Dataset` reporting only one taxon when several are tied.
-7. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+7. Removed `matrix_glm`, `matrix_glmNB` and `bootstrap_glm`, together with
+their `summary` and `print` methods. Might break backwards compatibility.
+`MASS` is no longer a dependency. The last version with these functions is
+https://github.com/surh/AMOR/tree/8b17ae14b0341bbd15b5f8e7ed2c44b2ab3d0864
+8. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2

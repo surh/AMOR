@@ -21,7 +21,9 @@ test_that("valid inputs build a Dataset", {
 })
 
 test_that("example data builds a Dataset", {
-  Dat <- create_dataset(AMOR::Rhizo, AMOR::Rhizo.map, AMOR::Rhizo.tax)
+  env <- new.env()
+  data("Rhizo", "Rhizo.map", "Rhizo.tax", package = "AMOR", envir = env)
+  Dat <- create_dataset(env$Rhizo, env$Rhizo.map, env$Rhizo.tax)
   expect_length(samples(Dat), 69)
   expect_length(taxa(Dat), 129)
   expect_output(print(Dat), "129 taxa in 69 samples")
