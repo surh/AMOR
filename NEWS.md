@@ -4,8 +4,8 @@ ID columns instead of row names. Only `create_dataset` and its accessors,
 `beta_diversity`, `clean`, `collapse_matrix`, `get_tax_level`,
 `collapse_by_taxonomy`, `find_good_samples`, `find_measurable_taxa`,
 `filter_dataset`, `heatgg`, `normalize`, `PCA`, `PCO`, the `plotgg`
-methods for them and `taxogram` (formerly `phylogram`) have been updated so
-far.
+methods for them, `taxogram` (formerly `phylogram`) and `plotgg_rankabun`
+have been updated so far.
 
 1. `create_dataset` now stores `Tab`, `Map` and `Tax` as tibbles. `Tab` and
 `Tax` require a `taxon_id` column, and `Map` a `sample_id` column. IDs are
@@ -132,7 +132,31 @@ an error instead of being silently ignored. Only the x-axis labels are
 rotated. Might change the look of existing plots.
 33. `taxogram` uses `tidyr::pivot_longer` and `geom_col` instead of
 `reshape2::melt`, `aes_string` and `geom_bar(stat = "identity")`.
-34. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+34. `plotgg_rankabun2` was merged into `plotgg_rankabun`: Poisson intervals
+are now an option, `poisson_ci = TRUE`. `plotgg_rankabun2` still works, calling
+`plotgg_rankabun(..., poisson_ci = TRUE)`, but emits a deprecation warning and
+will be removed in a future version (see `?"AMOR-deprecated"`). Its
+`sample.id.name` argument is ignored.
+35. `plotgg_rankabun` works with tibble-based Datasets. The Dataset method
+does the work; the default method accepts a Tab tibble or a matrix, with an
+optional `Map`, and builds a Dataset with `create_dataset`.
+36. The confidence level of the Poisson intervals can be chosen with
+`conf_level` (previously always 95%), and the interval with `ci_method`:
+`"exact"` (default, same as `poisson.test`) or `"normal"` (the old normal
+approximation, now truncated at 0 instead of going below 0). Intervals
+require counts and `FUN = mean`, and also work without `groupby` (one per
+sample). Might change the look of existing plots.
+37. `plotgg_rankabun` shows the rank of each taxon on the x-axis instead of
+an unreadable axis of taxon names, which are kept in the plot data. All lines
+share the same ranking: by the `sortby` group (or sample), or else by `FUN`
+over all samples. `groupby` now works without `sortby` (previously ignored),
+and the Map variables in `groupby` and the values in `sortby` are checked.
+Might break backwards compatibility.
+38. `plotgg_rankabun` uses `collapse_matrix` instead of `pool_samples`, and
+`tidyr::pivot_longer` and `.data` instead of `reshape2::melt` and
+`aes_string`. Hardcoded column names in the old `plotgg_rankabun2`, which
+made it fail unless `groupby = "fraction"`, are gone.
+39. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2

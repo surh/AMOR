@@ -27,8 +27,6 @@ S3method(plotgg,PCO)
 S3method(plotgg,site.diversity)
 S3method(plotgg_rankabun,Dataset)
 S3method(plotgg_rankabun,default)
-S3method(plotgg_rankabun2,Dataset)
-S3method(plotgg_rankabun2,default)
 S3method(plotgg_taxon,Dataset)
 S3method(plotgg_taxon,default)
 S3method(plotgg_var,Dataset)
@@ -97,7 +95,9 @@ importFrom(ggplot2,
   element_text,
   facet_grid,
   geom_col,
+  geom_line,
   geom_point,
+  geom_ribbon,
   geom_segment,
   geom_tile,
   ggplot,
@@ -121,6 +121,8 @@ importFrom(stats,
   cmdscale,
   dist,
   hclust,
-  prcomp
+  prcomp,
+  qchisq,
+  qnorm
 )
 importFrom(tidyr,pivot_longer)

@@ -6,6 +6,7 @@
 \alias{findGoodOTUs}
 \alias{findGoodSamples}
 \alias{phylogram}
+\alias{plotgg_rankabun2}
 \title{Deprecated functions in AMOR}
 \usage{
 measurable_taxa(
@@ -33,6 +34,8 @@ findGoodOTUs(
 findGoodSamples(...)
 
 phylogram(...)
+
+plotgg_rankabun2(..., sample.id.name = NULL)
 }
 \arguments{
 \item{x, Tab, Dat}{The abundance data: a Dataset, a Tab tibble or a
@@ -49,6 +52,8 @@ the logical index.}
 apply \code{\link{clean}} to the result.}
 
 \item{...}{Arguments passed to the replacement function.}
+
+\item{sample.id.name}{Ignored.}
 }
 \description{
 These functions still work but will be removed in a future version.
@@ -67,6 +72,10 @@ filtered table (same class as the input) or Dataset; with
 \item{\code{phylogram}}{Renamed to \code{\link{taxogram}}. All its
 arguments are passed to \code{taxogram}, which has the same arguments as
 \code{phylogram} plus some new ones.}
+\item{\code{plotgg_rankabun2}}{Merged into
+\code{\link{plotgg_rankabun}}. It calls \code{plotgg_rankabun} with
+\code{poisson_ci = TRUE}, passing all other arguments. Its
+\code{sample.id.name} argument is ignored.}
 }
 }
 \examples{
@@ -84,4 +93,11 @@ identical(Dat.old, Dat.new)
 p.old <- suppressWarnings(phylogram(Dat, ntaxa = 5))
 # New
 p.new <- taxogram(Dat, ntaxa = 5)
+
+# Old
+p.old <- suppressWarnings(plotgg_rankabun2(Dat, groupby = "fraction",
+                                           sortby = "E"))
+# New
+p.new <- plotgg_rankabun(Dat, groupby = "fraction", sortby = "E",
+                         poisson_ci = TRUE)
 }

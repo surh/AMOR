@@ -79,7 +79,9 @@ Each one emits a deprecation warning.</p>
 <span></span>
 <span><span class="fu">findGoodSamples</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">phylogram</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">phylogram</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">plotgg_rankabun2</span><span class="op">(</span><span class="va">...</span>, sample.id.name <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div id="arguments">
@@ -110,6 +112,10 @@ apply <code><a href="clean.html">clean</a></code> to the result.</p></dd>
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Arguments passed to the replacement function.</p></dd>
 
+
+<dt id="arg-sample-id-name">sample.id.name<a class="anchor" aria-label="anchor" href="#arg-sample-id-name"></a></dt>
+<dd><p>Ignored.</p></dd>
+
 </dl></div>
     <div id="details">
     <h2>Details</h2>
@@ -133,6 +139,12 @@ filtered table (same class as the input) or Dataset; with
 arguments are passed to <code>taxogram</code>, which has the same arguments as
 <code>phylogram</code> plus some new ones.</p></dd>
 
+<dt><code>plotgg_rankabun2</code></dt>
+<dd><p>Merged into
+<code><a href="plotgg_rankabun.html">plotgg_rankabun</a></code>. It calls <code>plotgg_rankabun</code> with
+<code>poisson_ci = TRUE</code>, passing all other arguments. Its
+<code>sample.id.name</code> argument is ignored.</p></dd>
+
 
 </dl></div>
 
@@ -153,6 +165,13 @@ arguments are passed to <code>taxogram</code>, which has the same arguments as
 <span class="r-in"><span><span class="va">p.old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu">phylogram</span><span class="op">(</span><span class="va">Dat</span>, ntaxa <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># New</span></span></span>
 <span class="r-in"><span><span class="va">p.new</span> <span class="op">&lt;-</span> <span class="fu"><a href="taxogram.html">taxogram</a></span><span class="op">(</span><span class="va">Dat</span>, ntaxa <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Old</span></span></span>
+<span class="r-in"><span><span class="va">p.old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu">plotgg_rankabun2</span><span class="op">(</span><span class="va">Dat</span>, groupby <span class="op">=</span> <span class="st">"fraction"</span>,</span></span>
+<span class="r-in"><span>                                           sortby <span class="op">=</span> <span class="st">"E"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># New</span></span></span>
+<span class="r-in"><span><span class="va">p.new</span> <span class="op">&lt;-</span> <span class="fu"><a href="plotgg_rankabun.html">plotgg_rankabun</a></span><span class="op">(</span><span class="va">Dat</span>, groupby <span class="op">=</span> <span class="st">"fraction"</span>, sortby <span class="op">=</span> <span class="st">"E"</span>,</span></span>
+<span class="r-in"><span>                         poisson_ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>
   </div>

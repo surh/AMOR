@@ -26,7 +26,6 @@ reference:
       - plotgg
       - plotgg.site.diversity
       - plotgg_rankabun
-      - plotgg_rankabun2
       - plotgg_taxon
       - plotgg_var
       - theme_blackbox

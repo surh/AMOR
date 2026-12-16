@@ -15,6 +15,10 @@
 #' \item{\code{phylogram}}{Renamed to \code{\link{taxogram}}. All its
 #' arguments are passed to \code{taxogram}, which has the same arguments as
 #' \code{phylogram} plus some new ones.}
+#' \item{\code{plotgg_rankabun2}}{Merged into
+#' \code{\link{plotgg_rankabun}}. It calls \code{plotgg_rankabun} with
+#' \code{poisson_ci = TRUE}, passing all other arguments. Its
+#' \code{sample.id.name} argument is ignored.}
 #' }
 #'
 #' @param x,Tab,Dat The abundance data: a Dataset, a Tab tibble or a
@@ -26,10 +30,11 @@
 #' the logical index.
 #' @param clean Logical. For Datasets with \code{table = TRUE}, whether to
 #' apply \code{\link{clean}} to the result.
+#' @param sample.id.name Ignored.
 #' @param ... Arguments passed to the replacement function.
 #'
 #' @name AMOR-deprecated
-#' @aliases measurable_taxa findGoodOTUs findGoodSamples phylogram
+#' @aliases measurable_taxa findGoodOTUs findGoodSamples phylogram plotgg_rankabun2
 #'
 #' @examples
 #' data(Rhizo)
@@ -46,6 +51,13 @@
 #' p.old <- suppressWarnings(phylogram(Dat, ntaxa = 5))
 #' # New
 #' p.new <- taxogram(Dat, ntaxa = 5)
+#'
+#' # Old
+#' p.old <- suppressWarnings(plotgg_rankabun2(Dat, groupby = "fraction",
+#'                                            sortby = "E"))
+#' # New
+#' p.new <- plotgg_rankabun(Dat, groupby = "fraction", sortby = "E",
+#'                          poisson_ci = TRUE)
 NULL
 
 #' @rdname AMOR-deprecated
@@ -97,6 +109,17 @@ phylogram <- function(...){
               msg = paste("'phylogram' is deprecated and will be removed in",
                           "a future version. Use 'taxogram' instead."))
   taxogram(...)
+}
+
+#' @rdname AMOR-deprecated
+#' @export
+plotgg_rankabun2 <- function(..., sample.id.name = NULL){
+  .Deprecated("plotgg_rankabun", package = "AMOR",
+              msg = paste("'plotgg_rankabun2' is deprecated and will be",
+                          "removed in a future version. Use",
+                          "'plotgg_rankabun(..., poisson_ci = TRUE)'",
+                          "instead."))
+  plotgg_rankabun(..., poisson_ci = TRUE)
 }
 
 # Old behaviour of measurable_taxa, implemented with the new functions
