@@ -1,5 +1,20 @@
-# AMOR 0.2-3 (dev)
-1. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+# AMOR 0.3-0 (dev)
+**Breaking change:** Dataset objects are now built from tibbles with explicit
+ID columns instead of row names. Functions other than `create_dataset` and its
+accessors have not been updated yet.
+
+1. `create_dataset` now stores `Tab`, `Map` and `Tax` as tibbles. `Tab` and
+`Tax` require a `taxon_id` column, and `Map` a `sample_id` column. IDs are
+checked for missing and duplicated values, and sample/taxon sets must match
+across tables. `Map` and `Tax` rows are reordered to follow `Tab`.
+2. Legacy inputs (row-named matrix/data.frames) are converted with a message.
+3. New `Meta` argument and `Dat$Meta` accessor, synonyms of `Map`. The
+metadata is stored only once.
+4. `samples`, `taxa` and `variables` work with the new ID columns.
+5. Example data `Rhizo`, `Rhizo.map` and `Rhizo.tax` converted to tibbles
+and documented. `Rhizo.tax` replaces the `ID` column with `taxon_id`.
+6. Fixed `print.Dataset` reporting only one taxon when several are tied.
+7. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2

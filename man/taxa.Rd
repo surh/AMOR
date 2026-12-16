@@ -10,10 +10,10 @@ taxa(Dat)
 \item{Dat}{A dataset object}
 }
 \value{
-A vector of taxa names
+A character vector of taxa names
 }
 \description{
-Get names of taxa in Dataset
+Get names of taxa in Dataset, i.e. \code{Dat$Tab$taxon_id}.
 }
 \seealso{
 \code{\link{create_dataset}}, \code{\link{variables}},

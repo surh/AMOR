@@ -1,0 +1,99 @@
+# Internal helpers for handling tibble-based Dataset objects
+
+# Format a vector of IDs for error messages, truncating long lists
+.format_ids <- function(x, n = 5){
+  x <- as.character(x)
+  out <- paste(utils::head(x, n), collapse = ", ")
+  if(length(x) > n){
+    out <- paste0(out, ", ... (", length(x) - n, " more)")
+  }
+  out
+}
+
+# Convert x into a tibble with an ID column called id_col.
+#
+# Legacy inputs (matrices with row names, or data.frames that lack id_col
+# but have row names) are converted by moving the row names into id_col,
+# with a message. The ID column is coerced to character and checked for
+# missing and duplicated values.
+.as_id_tibble <- function(x, id_col, arg_name){
+  if(is.matrix(x)){
+    if(is.null(rownames(x))){
+      stop("ERROR: ", arg_name, " is a matrix without row names. Pass a ",
+           "tibble with a '", id_col, "' column instead.", call. = FALSE)
+    }
+    message(arg_name, " is a matrix: moving its row names into a '",
+            id_col, "' column.")
+    x <- tibble::as_tibble(x, rownames = id_col)
+  }else if(is.data.frame(x)){
+    if(!(id_col %in% colnames(x))){
+      if(!tibble::has_rownames(x)){
+        stop("ERROR: ", arg_name, " must have a '", id_col, "' column.",
+             call. = FALSE)
+      }
+      message(arg_name, " has no '", id_col, "' column: moving its row ",
+              "names into a '", id_col, "' column.")
+      x <- tibble::rownames_to_column(x, var = id_col)
+    }
+    x <- tibble::as_tibble(x)
+  }else{
+    stop("ERROR: ", arg_name, " must be a tibble (or data.frame) with a '",
+         id_col, "' column.", call. = FALSE)
+  }
+
+  ids <- x[[id_col]]
+  if(is.factor(ids)){
+    ids <- as.character(ids)
+  }
+  if(!is.character(ids)){
+    stop("ERROR: column '", id_col, "' in ", arg_name,
+         " must be character (or factor).", call. = FALSE)
+  }
+  if(any(is.na(ids))){
+    stop("ERROR: column '", id_col, "' in ", arg_name,
+         " contains missing values.", call. = FALSE)
+  }
+  if(anyDuplicated(ids)){
+    stop("ERROR: column '", id_col, "' in ", arg_name,
+         " contains duplicated IDs: ", .format_ids(unique(ids[duplicated(ids)])),
+         call. = FALSE)
+  }
+  x[[id_col]] <- ids
+
+  # Put ID column first
+  x[, c(id_col, setdiff(colnames(x), id_col))]
+}
+
+# Check that ids contains exactly the IDs in ref and return the row order
+# that matches ref
+.match_ids <- function(ids, ref, what, arg_name, ref_name){
+  missing <- setdiff(ref, ids)
+  extra <- setdiff(ids, ref)
+  if(length(missing) > 0 || length(extra) > 0){
+    msg <- paste0("ERROR: ", what, " in ", ref_name, " and ", arg_name,
+                  " do not match.")
+    if(length(missing) > 0){
+      msg <- paste0(msg, "\n  Missing from ", arg_name, ": ",
+                    .format_ids(missing))
+    }
+    if(length(extra) > 0){
+      msg <- paste0(msg, "\n  Not in ", ref_name, ": ", .format_ids(extra))
+    }
+    stop(msg, call. = FALSE)
+  }
+  match(ref, ids)
+}
+
+# Convert a Tab tibble (taxon_id + numeric sample columns) into a numeric
+# matrix with taxa as row names and samples as column names
+.tab_matrix <- function(Tab){
+  m <- as.matrix(Tab[, setdiff(colnames(Tab), "taxon_id"), drop = FALSE])
+  rownames(m) <- Tab$taxon_id
+  m
+}
+
+# Inverse of .tab_matrix: a numeric matrix with row (taxa) and column
+# (samples) names into a Tab tibble
+.matrix_to_tab <- function(m){
+  tibble::as_tibble(m, rownames = "taxon_id")
+}

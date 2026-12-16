@@ -10,10 +10,12 @@ variables(Dat)
 \item{Dat}{A dataset object}
 }
 \value{
-A vector of variable names
+A character vector of variable names. Empty if the Dataset has
+no metadata.
 }
 \description{
-Get names of variables in metadata
+Get names of variables in metadata, i.e. the columns of \code{Dat$Map}
+other than \code{sample_id}.
 }
 \seealso{
 \code{\link{create_dataset}}, \code{\link{taxa}},

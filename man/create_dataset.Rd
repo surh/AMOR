@@ -2,29 +2,126 @@
 % Please edit documentation in R/create_dataset.r
 \name{create_dataset}
 \alias{create_dataset}
+\alias{$.Dataset}
+\alias{[[.Dataset}
+\alias{$<-.Dataset}
+\alias{[[<-.Dataset}
+\alias{print.Dataset}
 \title{Create Dataset object}
 \usage{
-create_dataset(Tab = NULL, Map = NULL, Tax = NULL)
+create_dataset(Tab = NULL, Map = NULL, Tax = NULL, Meta = NULL)
+
+\method{$}{Dataset}(x, name)
+
+\method{[[}{Dataset}(x, i)
+
+\method{$}{Dataset}(x, name) <- value
+
+\method{[[}{Dataset}(x, i) <- value
+
+\method{print}{Dataset}(x, ...)
 }
 \arguments{
-\item{Tab}{A numeric matrix (or a numerci object coercible into a matrix) of S x N dimensions. Whenre S is the number of different taxa (OTUs, taxonomic levels etc), and N the number of samples. The rows and columns must be named with the ID of taxons and samples respectively}
+\item{Tab}{A tibble (or data.frame) of S rows and N + 1 columns, where S
+is the number of different taxa (OTUs, taxonomic levels, etc.) and N is
+the number of samples. It must have a \code{taxon_id} column with the
+taxon IDs; every other column must be numeric and is named by its
+sample ID.}
 
-\item{Map}{Optional data.frame of dimensions N x p, where N is the number of samples and p the number of variables for which there is information. The rows must be named with the sample IDs, and these IDs must correspond to the same order as in the Tab argument}
+\item{Map}{Optional tibble (or data.frame) of N rows, where N is the
+number of samples. It must have a \code{sample_id} column whose values
+correspond to the sample columns in \code{Tab}. Every other column is a
+metadata variable.}
 
-\item{Tax}{Optional data.frame of dimensions S x 2, where S is the number of taxons. The rows. must be named according to the taxon IDs, which should correspond to the txons in the Tab argument. The dataframe must contain columns ID and Taxonomy, which contain the Taxa ID and the taxonomy string, in the RDP classifier format}
+\item{Tax}{Optional tibble (or data.frame) of S rows, where S is the
+number of taxa. It must have a \code{taxon_id} column whose values
+correspond to \code{Tab$taxon_id}. Usually it also contains a
+\code{Taxonomy} column with the taxonomy string in the RDP classifier
+format.}
+
+\item{Meta}{Synonym of \code{Map}.}
+
+\item{x}{A Dataset object.}
+
+\item{name, i}{Name of the element to extract or replace. \code{"Meta"}
+is translated to \code{"Map"}.}
+
+\item{value}{Replacement value.}
+
+\item{...}{Ignored.}
 }
 \value{
 Returns a list of class Dataset with the following elements:
 \describe{
-\item{Tab}{ A numeric matrix containing counts of species (rows) per sample (columns) }
-\item{Map}{ A data.frame containing the Metadata for samples in Tab }
-\item{Tax}{ Optional data.frame containing taxonomic annotation for species in Tab }
+\item{Tab}{ A tibble with a \code{taxon_id} column and one numeric column
+of counts per sample. }
+\item{Map}{ Optional tibble with a \code{sample_id} column, containing the
+metadata for the samples in Tab, in the same order. Also accessible as
+\code{Meta}. }
+\item{Tax}{ Optional tibble with a \code{taxon_id} column, containing the
+taxonomic annotation of the taxa in Tab, in the same order. }
 }
 }
 \description{
-Takes an abundance matrix,
-a metadata data.frame and (optionally)
-a taxonomy definition, and creates a Dataset object.
+Takes an abundance table, and optionally a sample metadata table and a
+taxonomy table, checks that they are consistent with each other, and
+creates a Dataset object.
+}
+\details{
+All three tables are stored as tibbles and identify their rows through
+an explicit ID column instead of row names:
+\itemize{
+\item \code{Tab} must have a \code{taxon_id} column.
+\item \code{Map} (or \code{Meta}) must have a \code{sample_id} column.
+\item \code{Tax} must have a \code{taxon_id} column.
+}
+ID columns must be character (factors are converted), and cannot contain
+missing or duplicated values. The ID column is always moved to be the
+first column.
+
+The samples in \code{Map} must be exactly the sample columns of
+\code{Tab}, and the taxa in \code{Tax} exactly the taxa in \code{Tab}.
+If they are the same IDs but in a different order, the rows of \code{Map}
+and \code{Tax} are reordered to follow the order in \code{Tab}.
+
+For backwards compatibility, a numeric matrix with row names (for
+\code{Tab}), or data.frames with row names but without the corresponding
+ID column, are accepted: their row names are moved into the ID column
+and a message is emitted.
+
+\code{Meta} is a synonym of \code{Map}. Only one of them can be passed.
+The metadata is stored once, in the \code{Map} element, but it can be
+accessed (and replaced) as either \code{Dat$Map} or \code{Dat$Meta}.
+}
+\examples{
+data(Rhizo)
+data(Rhizo.map)
+data(Rhizo.tax)
+
+# Full Dataset
+Dat <- create_dataset(Tab = Rhizo, Map = Rhizo.map, Tax = Rhizo.tax)
+Dat
+
+# Meta is a synonym of Map; the metadata is stored only once
+Dat2 <- create_dataset(Rhizo, Meta = Rhizo.map)
+identical(Dat2$Meta, Dat2$Map)
+
+# Building a Dataset from scratch. Map rows are reordered to match the
+# order of the samples in Tab
+Tab <- tibble::tibble(taxon_id = c("OTU1", "OTU2", "OTU3"),
+                      S1 = c(10, 0, 4),
+                      S2 = c(3, 5, 0))
+Map <- tibble::tibble(sample_id = c("S2", "S1"),
+                      treatment = c("A", "B"))
+Dat3 <- create_dataset(Tab, Map)
+Dat3$Map
+samples(Dat3)
+taxa(Dat3)
+variables(Dat3)
+}
+\seealso{
+\code{\link{samples}}, \code{\link{taxa}},
+\code{\link{variables}}, \code{\link{Rhizo}}
 }
 \author{
 Sur Herrera Paredes
