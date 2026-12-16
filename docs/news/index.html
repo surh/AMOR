@@ -49,7 +49,7 @@
 
     <div class="section level2">
 <h2 class="page-header" data-toc-text="0.3-0" id="amor-03-0-dev">AMOR 0.3-0 (dev)<a class="anchor" aria-label="anchor" href="#amor-03-0-dev"></a></h2>
-<p><strong>Breaking change:</strong> Dataset objects are now built from tibbles with explicit ID columns instead of row names. Only <code>create_dataset</code> and its accessors, <code>beta_diversity</code>, <code>clean</code>, <code>collapse_matrix</code>, <code>get_tax_level</code>, <code>collapse_by_taxonomy</code>, <code>find_good_samples</code>, <code>find_measurable_taxa</code> and <code>filter_dataset</code> have been updated so far.</p>
+<p><strong>Breaking change:</strong> Dataset objects are now built from tibbles with explicit ID columns instead of row names. Only <code>create_dataset</code> and its accessors, <code>beta_diversity</code>, <code>clean</code>, <code>collapse_matrix</code>, <code>get_tax_level</code>, <code>collapse_by_taxonomy</code>, <code>find_good_samples</code>, <code>find_measurable_taxa</code>, <code>filter_dataset</code> and <code>heatgg</code> have been updated so far.</p>
 <ol style="list-style-type: decimal"><li>
 <code>create_dataset</code> now stores <code>Tab</code>, <code>Map</code> and <code>Tax</code> as tibbles. <code>Tab</code> and <code>Tax</code> require a <code>taxon_id</code> column, and <code>Map</code> a <code>sample_id</code> column. IDs are checked for missing and duplicated values, and sample/taxon sets must match across tables. <code>Map</code> and <code>Tax</code> rows are reordered to follow <code>Tab</code>.</li>
 <li>Legacy inputs (row-named matrix/data.frames) are converted with a message.</li>
@@ -78,6 +78,18 @@
 <code>find_good_samples</code> now keeps samples with at least <code>min_counts</code> counts (<code>&gt;=</code>, previously <code>&gt;</code>), matching its documentation, and <code>min_counts</code> defaults to 1. Might break backwards compatibility.</li>
 <li>New <code>filter_dataset</code> function that removes samples with <code>find_good_samples</code> and then taxa with <code>find_measurable_taxa</code> (computed on the remaining samples), optionally followed by <code>clean</code>. All parameters of both functions can be set, and either filter can be turned off.</li>
 <li>Fixed broken <code>@aliases</code> in <code>find_good_samples</code> documentation, which created a duplicated <code>samples</code> help alias.</li>
+<li>
+<code>heatgg</code> works with tibble-based Datasets. The Dataset method does the work; the default method accepts a Tab tibble or a matrix, checks it against <code>Map</code> with <code>create_dataset</code>, and calls it. <code>Map</code> is now optional.</li>
+<li>
+<code>heatgg</code> uses <code>trans = "log1p"</code> (log(1 + x)) by default instead of <code>"log"</code>, so zero counts are drawn with the lowest colour instead of blank tiles and no longer produce warnings. The legend title now shows the transformation (e.g. “Abundance (log1p)”), and <code>log1p</code> legends use 0, 10, 100, … as breaks. Might change the look of existing plots.</li>
+<li>
+<code>heatgg</code> has a new <code>order.taxa.by</code> argument (“abundance” or “prevalence”); <code>order.samples.by</code> accepts several variables; and samples keep their Dataset order by default (previously alphabetical). Combining an ordering or faceting with clustering of the same dimension is now an error instead of being silently ignored.</li>
+<li>
+<code>heatgg</code> can cluster only samples or only taxa (<code>cluster = "samples"</code>/<code>"taxa"</code>; <code>TRUE</code>/<code>FALSE</code> still work). Clustered heatmaps are now combined with <code>cowplot</code> and returned as a single plot that can be printed or saved with <code>ggsave</code>. The <code>heatggclus</code> class and its <code>print</code> method were removed. Might break backwards compatibility.</li>
+<li>
+<code>heatgg</code> uses <code><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">tidyr::pivot_longer</a></code> instead of <code><a href="https://rdrr.io/pkg/reshape2/man/melt.html" class="external-link">reshape2::melt</a></code>, and no longer uses ggplot2 functions deprecated in ggplot2 4.0 (<code>aes_string</code>, <code>facet_grid(facets = )</code>, <code>trans =</code>). <code>tidyr</code> and <code>cowplot</code> were added to Imports and ggplot2 &gt;= 3.5.0 is required.</li>
+<li>
+<code>heatgg</code> accepts <code>distfun = beta_diversity</code> to cluster with Bray-Curtis dissimilarities (applied to rows automatically), and gives a clear error when the distances contain missing values (e.g. two taxa without counts). New <code>hclust.method</code> argument passed to <code>hclust</code> (default “complete”, as before). Facets that split samples by rows (e.g. <code>fraction ~ .</code>) can now be combined with <code>cluster = "taxa"</code>.</li>
 <li>Fixed matrix checking in <code>collapse_by_taxonomy</code>, <code>pool_samples</code>, and <code>rarefaction</code> (Issue <a href="https://github.com/surh/AMOR/issues/32" class="external-link uri">https://github.com/surh/AMOR/issues/32</a>).</li>
 </ol></div>
     <div class="section level2">

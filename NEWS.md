@@ -2,8 +2,8 @@
 **Breaking change:** Dataset objects are now built from tibbles with explicit
 ID columns instead of row names. Only `create_dataset` and its accessors,
 `beta_diversity`, `clean`, `collapse_matrix`, `get_tax_level`,
-`collapse_by_taxonomy`, `find_good_samples`, `find_measurable_taxa` and
-`filter_dataset` have been updated so far.
+`collapse_by_taxonomy`, `find_good_samples`, `find_measurable_taxa`,
+`filter_dataset` and `heatgg` have been updated so far.
 
 1. `create_dataset` now stores `Tab`, `Map` and `Tax` as tibbles. `Tab` and
 `Tax` require a `taxon_id` column, and `Map` a `sample_id` column. IDs are
@@ -61,7 +61,35 @@ remaining samples), optionally followed by `clean`. All parameters of both
 functions can be set, and either filter can be turned off.
 17. Fixed broken `@aliases` in `find_good_samples` documentation, which
 created a duplicated `samples` help alias.
-18. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+18. `heatgg` works with tibble-based Datasets. The Dataset method does the
+work; the default method accepts a Tab tibble or a matrix, checks it against
+`Map` with `create_dataset`, and calls it. `Map` is now optional.
+19. `heatgg` uses `trans = "log1p"` (log(1 + x)) by default instead of `"log"`,
+so zero counts are drawn with the lowest colour instead of blank tiles and no
+longer produce warnings. The legend title now shows the transformation (e.g.
+"Abundance (log1p)"), and `log1p` legends use 0, 10, 100, ... as breaks. Might
+change the look of existing plots.
+20. `heatgg` has a new `order.taxa.by` argument ("abundance" or
+"prevalence"); `order.samples.by` accepts several variables; and samples keep
+their Dataset order by default (previously alphabetical). Combining an
+ordering or faceting with clustering of the same dimension is now an error
+instead of being silently ignored.
+21. `heatgg` can cluster only samples or only taxa
+(`cluster = "samples"`/`"taxa"`; `TRUE`/`FALSE` still work). Clustered heatmaps
+are now combined with `cowplot` and returned as a single plot that can be
+printed or saved with `ggsave`. The `heatggclus` class and its `print` method
+were removed. Might break backwards compatibility.
+22. `heatgg` uses `tidyr::pivot_longer` instead of `reshape2::melt`, and no
+longer uses ggplot2 functions deprecated in ggplot2 4.0 (`aes_string`,
+`facet_grid(facets = )`, `trans =`). `tidyr` and `cowplot` were added to
+Imports and ggplot2 >= 3.5.0 is required.
+23. `heatgg` accepts `distfun = beta_diversity` to cluster with Bray-Curtis
+dissimilarities (applied to rows automatically), and gives a clear error when
+the distances contain missing values (e.g. two taxa without counts). New
+`hclust.method` argument passed to `hclust` (default "complete", as before).
+Facets that split samples by rows (e.g. `fraction ~ .`) can now be combined
+with `cluster = "taxa"`.
+24. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2

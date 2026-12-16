@@ -38,7 +38,6 @@ S3method(plotgg_var,default)
 S3method(pool_samples,Dataset)
 S3method(pool_samples,default)
 S3method(print,Dataset)
-S3method(print,heatggclus)
 S3method(print,summary.PCA)
 S3method(print,summary.PCO)
 S3method(rarefaction,Dataset)
@@ -83,4 +82,31 @@ export(theme_blackbox)
 export(total_richness)
 export(variables)
 export(write.qiime)
-importFrom(stats,as.dist)
+importFrom(ggdendro,
+  dendro_data,
+  segment
+)
+importFrom(ggplot2,
+  .data,
+  aes,
+  element_blank,
+  element_text,
+  facet_grid,
+  geom_segment,
+  geom_tile,
+  ggplot,
+  scale_fill_gradientn,
+  scale_x_continuous,
+  scale_x_discrete,
+  scale_y_continuous,
+  scale_y_discrete,
+  theme,
+  theme_void
+)
+importFrom(grid,unit)
+importFrom(stats,
+  as.dendrogram,
+  as.dist,
+  dist,
+  hclust
+)
