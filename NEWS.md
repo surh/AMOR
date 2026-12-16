@@ -3,8 +3,9 @@
 ID columns instead of row names. Only `create_dataset` and its accessors,
 `beta_diversity`, `clean`, `collapse_matrix`, `get_tax_level`,
 `collapse_by_taxonomy`, `find_good_samples`, `find_measurable_taxa`,
-`filter_dataset`, `heatgg`, `normalize`, `PCA`, `PCO` and the `plotgg`
-methods for them have been updated so far.
+`filter_dataset`, `heatgg`, `normalize`, `PCA`, `PCO`, the `plotgg`
+methods for them and `taxogram` (formerly `phylogram`) have been updated so
+far.
 
 1. `create_dataset` now stores `Tab`, `Map` and `Tax` as tibbles. `Tab` and
 `Tax` require a `taxon_id` column, and `Map` a `sample_id` column. IDs are
@@ -114,7 +115,24 @@ its methods with links. The first argument of `plotgg.site.diversity` was
 renamed from `sitediv` to `x`. Might break backwards compatibility.
 29. `theme_blackbox` uses `linewidth` instead of the deprecated `size`, and no
 longer draws the panel border around legend keys.
-30. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+30. `phylogram` was renamed to `taxogram`. `phylogram` still works, passing
+all its arguments to `taxogram`, but emits a deprecation warning and will be
+removed in a future version (see `?"AMOR-deprecated"`).
+31. `taxogram` works with tibble-based Datasets. The Dataset method does the
+work; the default method accepts a Tab tibble or a matrix, plus optional
+`Map` and `Tax`, and builds a Dataset with `create_dataset`, which checks that
+they are consistent. New `level`, `Group` and `sepchar` arguments collapse taxa
+with `collapse_by_taxonomy` before plotting, and `ntaxa` also uses it to
+group the less abundant taxa into `other_name`.
+32. `taxogram` stacks and lists taxa by decreasing total abundance, with
+`other_name` last, and shows samples in the Dataset order (previously
+alphabetical). The plot data always includes the Map variables, so facets can
+be added later. Facet variables are checked, and `facet` without `Map` is now
+an error instead of being silently ignored. Only the x-axis labels are
+rotated. Might change the look of existing plots.
+33. `taxogram` uses `tidyr::pivot_longer` and `geom_col` instead of
+`reshape2::melt`, `aes_string` and `geom_bar(stat = "identity")`.
+34. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2

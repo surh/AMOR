@@ -12,6 +12,9 @@
 #' \code{table = FALSE} it returns the logical index.}
 #' \item{\code{findGoodOTUs}}{Same as \code{measurable_taxa}.}
 #' \item{\code{findGoodSamples}}{Use \code{\link{find_good_samples}}.}
+#' \item{\code{phylogram}}{Renamed to \code{\link{taxogram}}. All its
+#' arguments are passed to \code{taxogram}, which has the same arguments as
+#' \code{phylogram} plus some new ones.}
 #' }
 #'
 #' @param x,Tab,Dat The abundance data: a Dataset, a Tab tibble or a
@@ -26,7 +29,7 @@
 #' @param ... Arguments passed to the replacement function.
 #'
 #' @name AMOR-deprecated
-#' @aliases measurable_taxa findGoodOTUs findGoodSamples
+#' @aliases measurable_taxa findGoodOTUs findGoodSamples phylogram
 #'
 #' @examples
 #' data(Rhizo)
@@ -38,6 +41,11 @@
 #' # New
 #' Dat.new <- filter_dataset(Dat, filter_samples = FALSE)
 #' identical(Dat.old, Dat.new)
+#'
+#' # Old
+#' p.old <- suppressWarnings(phylogram(Dat, ntaxa = 5))
+#' # New
+#' p.new <- taxogram(Dat, ntaxa = 5)
 NULL
 
 #' @rdname AMOR-deprecated
@@ -80,6 +88,15 @@ findGoodSamples <- function(...){
                           "removed in a future version. Use",
                           "'find_good_samples' instead."))
   find_good_samples(...)
+}
+
+#' @rdname AMOR-deprecated
+#' @export
+phylogram <- function(...){
+  .Deprecated("taxogram", package = "AMOR",
+              msg = paste("'phylogram' is deprecated and will be removed in",
+                          "a future version. Use 'taxogram' instead."))
+  taxogram(...)
 }
 
 # Old behaviour of measurable_taxa, implemented with the new functions

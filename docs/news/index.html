@@ -49,7 +49,7 @@
 
     <div class="section level2">
 <h2 class="page-header" data-toc-text="0.3-0" id="amor-03-0-dev">AMOR 0.3-0 (dev)<a class="anchor" aria-label="anchor" href="#amor-03-0-dev"></a></h2>
-<p><strong>Breaking change:</strong> Dataset objects are now built from tibbles with explicit ID columns instead of row names. Only <code>create_dataset</code> and its accessors, <code>beta_diversity</code>, <code>clean</code>, <code>collapse_matrix</code>, <code>get_tax_level</code>, <code>collapse_by_taxonomy</code>, <code>find_good_samples</code>, <code>find_measurable_taxa</code>, <code>filter_dataset</code>, <code>heatgg</code>, <code>normalize</code>, <code>PCA</code>, <code>PCO</code> and the <code>plotgg</code> methods for them have been updated so far.</p>
+<p><strong>Breaking change:</strong> Dataset objects are now built from tibbles with explicit ID columns instead of row names. Only <code>create_dataset</code> and its accessors, <code>beta_diversity</code>, <code>clean</code>, <code>collapse_matrix</code>, <code>get_tax_level</code>, <code>collapse_by_taxonomy</code>, <code>find_good_samples</code>, <code>find_measurable_taxa</code>, <code>filter_dataset</code>, <code>heatgg</code>, <code>normalize</code>, <code>PCA</code>, <code>PCO</code>, the <code>plotgg</code> methods for them and <code>taxogram</code> (formerly <code>phylogram</code>) have been updated so far.</p>
 <ol style="list-style-type: decimal"><li>
 <code>create_dataset</code> now stores <code>Tab</code>, <code>Map</code> and <code>Tax</code> as tibbles. <code>Tab</code> and <code>Tax</code> require a <code>taxon_id</code> column, and <code>Map</code> a <code>sample_id</code> column. IDs are checked for missing and duplicated values, and sample/taxon sets must match across tables. <code>Map</code> and <code>Tax</code> rows are reordered to follow <code>Tab</code>.</li>
 <li>Legacy inputs (row-named matrix/data.frames) are converted with a message.</li>
@@ -100,6 +100,14 @@
 <li>The <code>plotgg</code> generic is now <code>plotgg(x, ...)</code> and its help page lists all its methods with links. The first argument of <code>plotgg.site.diversity</code> was renamed from <code>sitediv</code> to <code>x</code>. Might break backwards compatibility.</li>
 <li>
 <code>theme_blackbox</code> uses <code>linewidth</code> instead of the deprecated <code>size</code>, and no longer draws the panel border around legend keys.</li>
+<li>
+<code>phylogram</code> was renamed to <code>taxogram</code>. <code>phylogram</code> still works, passing all its arguments to <code>taxogram</code>, but emits a deprecation warning and will be removed in a future version (see <code><a href="../reference/AMOR-deprecated.html">?"AMOR-deprecated"</a></code>).</li>
+<li>
+<code>taxogram</code> works with tibble-based Datasets. The Dataset method does the work; the default method accepts a Tab tibble or a matrix, plus optional <code>Map</code> and <code>Tax</code>, and builds a Dataset with <code>create_dataset</code>, which checks that they are consistent. New <code>level</code>, <code>Group</code> and <code>sepchar</code> arguments collapse taxa with <code>collapse_by_taxonomy</code> before plotting, and <code>ntaxa</code> also uses it to group the less abundant taxa into <code>other_name</code>.</li>
+<li>
+<code>taxogram</code> stacks and lists taxa by decreasing total abundance, with <code>other_name</code> last, and shows samples in the Dataset order (previously alphabetical). The plot data always includes the Map variables, so facets can be added later. Facet variables are checked, and <code>facet</code> without <code>Map</code> is now an error instead of being silently ignored. Only the x-axis labels are rotated. Might change the look of existing plots.</li>
+<li>
+<code>taxogram</code> uses <code><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">tidyr::pivot_longer</a></code> and <code>geom_col</code> instead of <code><a href="https://rdrr.io/pkg/reshape2/man/melt.html" class="external-link">reshape2::melt</a></code>, <code>aes_string</code> and <code>geom_bar(stat = "identity")</code>.</li>
 <li>Fixed matrix checking in <code>collapse_by_taxonomy</code>, <code>pool_samples</code>, and <code>rarefaction</code> (Issue <a href="https://github.com/surh/AMOR/issues/32" class="external-link uri">https://github.com/surh/AMOR/issues/32</a>).</li>
 </ol></div>
     <div class="section level2">

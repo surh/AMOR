@@ -20,7 +20,7 @@ reference:
     desc: "Plotting functions."
     contents:
       - heatgg
-      - phylogram
+      - taxogram
       - plotgg.PCA
       - plotgg.PCO
       - plotgg

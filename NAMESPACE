@@ -22,8 +22,6 @@ S3method(get_tax_level,Dataset)
 S3method(get_tax_level,default)
 S3method(heatgg,Dataset)
 S3method(heatgg,default)
-S3method(phylogram,Dataset)
-S3method(phylogram,default)
 S3method(plotgg,PCA)
 S3method(plotgg,PCO)
 S3method(plotgg,site.diversity)
@@ -47,6 +45,8 @@ S3method(rarefaction,default)
 S3method(subset,Dataset)
 S3method(summary,PCA)
 S3method(summary,PCO)
+S3method(taxogram,Dataset)
+S3method(taxogram,default)
 S3method(write.qiime,Dataset)
 S3method(write.qiime,default)
 export(PCA)
@@ -80,6 +80,7 @@ export(remove_taxons)
 export(samples)
 export(site_diversity)
 export(taxa)
+export(taxogram)
 export(theme_blackbox)
 export(total_richness)
 export(variables)
@@ -95,10 +96,14 @@ importFrom(ggplot2,
   element_rect,
   element_text,
   facet_grid,
+  geom_col,
   geom_point,
   geom_segment,
   geom_tile,
   ggplot,
+  guide_legend,
+  guides,
+  labs,
   scale_fill_gradientn,
   scale_x_continuous,
   scale_x_discrete,
@@ -118,3 +123,4 @@ importFrom(stats,
   hclust,
   prcomp
 )
+importFrom(tidyr,pivot_longer)

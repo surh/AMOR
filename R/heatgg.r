@@ -306,19 +306,6 @@ heatgg.Dataset <- function(Dat, order.samples.by = NULL, order.taxa.by = NULL,
 
 #### Internal ####
 
-# Check that variables exist in the Map of a Dataset
-.check_map_vars <- function(Dat, vars, arg_name){
-  if(is.null(Dat$Map)){
-    stop("ERROR: ", arg_name, " requires a Dataset with Map.", call. = FALSE)
-  }
-  missing <- setdiff(vars, variables(Dat))
-  if(length(missing) > 0){
-    stop("ERROR: variable(s) in ", arg_name, " not found in Map: ",
-         paste(missing, collapse = ", "), call. = FALSE)
-  }
-  invisible(TRUE)
-}
-
 # Legend title indicating the transformation
 .heatgg_legend_title <- function(value.name, trans){
   trans_name <- if(is.character(trans)) trans else trans$name

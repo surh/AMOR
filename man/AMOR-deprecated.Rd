@@ -5,6 +5,7 @@
 \alias{measurable_taxa}
 \alias{findGoodOTUs}
 \alias{findGoodSamples}
+\alias{phylogram}
 \title{Deprecated functions in AMOR}
 \usage{
 measurable_taxa(
@@ -30,6 +31,8 @@ findGoodOTUs(
 )
 
 findGoodSamples(...)
+
+phylogram(...)
 }
 \arguments{
 \item{x, Tab, Dat}{The abundance data: a Dataset, a Tab tibble or a
@@ -61,6 +64,9 @@ filtered table (same class as the input) or Dataset; with
 \code{table = FALSE} it returns the logical index.}
 \item{\code{findGoodOTUs}}{Same as \code{measurable_taxa}.}
 \item{\code{findGoodSamples}}{Use \code{\link{find_good_samples}}.}
+\item{\code{phylogram}}{Renamed to \code{\link{taxogram}}. All its
+arguments are passed to \code{taxogram}, which has the same arguments as
+\code{phylogram} plus some new ones.}
 }
 }
 \examples{
@@ -73,4 +79,9 @@ Dat.old <- suppressWarnings(measurable_taxa(Dat))
 # New
 Dat.new <- filter_dataset(Dat, filter_samples = FALSE)
 identical(Dat.old, Dat.new)
+
+# Old
+p.old <- suppressWarnings(phylogram(Dat, ntaxa = 5))
+# New
+p.new <- taxogram(Dat, ntaxa = 5)
 }
