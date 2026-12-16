@@ -8,6 +8,8 @@ S3method(PCA,Dataset)
 S3method(PCA,default)
 S3method(PCO,Dataset)
 S3method(PCO,default)
+S3method(beta_diversity,Dataset)
+S3method(beta_diversity,default)
 S3method(collapse_by_taxonomy,Dataset)
 S3method(collapse_by_taxonomy,default)
 S3method(compare_site_diversity,Dataset)
@@ -78,3 +80,4 @@ importFrom(plyr,
   aaply,
   daply
 )
+importFrom(stats,as.dist)

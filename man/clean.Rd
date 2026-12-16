@@ -19,8 +19,11 @@ Functions that will take a Dataset object, and
 remove samples and/or taxons with different criteria
 }
 \details{
-clean will remove any sample (column) or taxon (row) fromt your Dataset,
-that has no observations. Some functions like PCA and some linear models 
+clean will remove any sample (column of \code{Dat$Tab}) or taxon (row of
+\code{Dat$Tab}) from your Dataset that has no observations. The
+corresponding rows of \code{Dat$Map} (matched by \code{sample_id}) and
+\code{Dat$Tax} (matched by \code{taxon_id}) are removed as well.
+Some functions like PCA and some linear models
 won't work if one of the rows or columns of the matrix are all zero,
 and so it is always a good idea to "clean" your dataset.
 
@@ -30,17 +33,21 @@ taxons to remove from the Dataset.
 \examples{
 data(Rhizo)
 data(Rhizo.map)
-Dat <- create_dataset(Rhizo,Rhizo.map)
-Dat <- remove_samples(Dat,colnames(Dat$Tab)[1:50])
-Dat <- remove_taxons(Dat,row.names(Dat$Tab)[1:115])
-sum(colSums(Dat$Tab) == 0)
-sum(rowSums(Dat$Tab) == 0)
-Dat$Tab
+
+# Keep only a few taxa and samples. Some of them have no counts left
+Tab <- Rhizo[116:129, c(1, 52:70)]
+Map <- Rhizo.map[Rhizo.map$sample_id \%in\% colnames(Tab), ]
+Dat <- create_dataset(Tab, Map)
+Dat
+
 Dat.clean <- clean(Dat)
-Dat.clean$Tab
+Dat.clean
+setdiff(samples(Dat), samples(Dat.clean))
+setdiff(taxa(Dat), taxa(Dat.clean))
 }
 \seealso{
-\link{remove_taxons}, \link{remove_samples}
+\link{remove_taxons}, \link{remove_samples},
+\link{create_dataset}
 }
 \author{
 Sur Herrera Paredes

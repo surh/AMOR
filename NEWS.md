@@ -1,7 +1,7 @@
 # AMOR 0.3-0 (dev)
 **Breaking change:** Dataset objects are now built from tibbles with explicit
-ID columns instead of row names. Functions other than `create_dataset` and its
-accessors have not been updated yet.
+ID columns instead of row names. Only `create_dataset` and its accessors,
+`beta_diversity` and `clean` have been updated so far.
 
 1. `create_dataset` now stores `Tab`, `Map` and `Tax` as tibbles. `Tab` and
 `Tax` require a `taxon_id` column, and `Map` a `sample_id` column. IDs are
@@ -18,7 +18,13 @@ and documented. `Rhizo.tax` replaces the `ID` column with `taxon_id`.
 their `summary` and `print` methods. Might break backwards compatibility.
 `MASS` is no longer a dependency. The last version with these functions is
 https://github.com/surh/AMOR/tree/8b17ae14b0341bbd15b5f8e7ed2c44b2ab3d0864
-8. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+8. `beta_diversity` is now a generic function with a `Dataset` method. The
+default method also accepts a tibble in the `Tab` format (`taxon_id` column
+plus one numeric column per sample). The returned `dist` object is labelled
+with the sample names.
+9. `clean` works with tibble-based Datasets. Its example no longer depends on
+`remove_samples` and `remove_taxons`.
+10. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2

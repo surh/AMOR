@@ -30,9 +30,16 @@ Status of the develpment version can be seen below:
 
 [![Build Status](https://travis-ci.org/surh/AMOR.svg?branch=dev)](https://travis-ci.org/surh/AMOR)
 
+# AI use disclaimer
+
+The original code of this package was written by Sur Herrera Paredes.
+Starting with version 0.3-0, Claude (Anthropic's AI model, via Claude Code)
+assisted in updating the code to use tidyverse tibbles instead of data.frames
+and matrices with row names. All changes were reviewed by the author.
+
 # Copyright & license
 
-    (C) Copyright 2015-2018 Sur Herrera Paredes
+    (C) Copyright 2015-2026 Sur Herrera Paredes
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
