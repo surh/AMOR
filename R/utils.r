@@ -128,3 +128,21 @@
   Tax <- Dat$Tax[keep_taxa, , drop = FALSE]
   create_dataset(Tab = Tab, Map = Map, Tax = Tax)
 }
+
+# Distances between the rows of m with distfun, which must return a dist
+# object of the rows of a matrix (like stats::dist). beta_diversity is also
+# accepted and applied to the rows. Errors on missing or infinite distances.
+.row_dist <- function(m, distfun, what){
+  if(identical(distfun, beta_diversity)){
+    d <- beta_diversity(m, sample_dim = 1)
+  }else{
+    d <- distfun(m)
+  }
+  if(any(!is.finite(d))){
+    stop("ERROR: the distances between ", what, " contain missing or ",
+         "infinite values (e.g. Bray-Curtis between two ", what,
+         " without counts). Remove them first, e.g. with clean().",
+         call. = FALSE)
+  }
+  d
+}

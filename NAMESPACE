@@ -38,6 +38,8 @@ S3method(plotgg_var,default)
 S3method(pool_samples,Dataset)
 S3method(pool_samples,default)
 S3method(print,Dataset)
+S3method(print,PCA)
+S3method(print,PCO)
 S3method(print,summary.PCA)
 S3method(print,summary.PCO)
 S3method(rarefaction,Dataset)
@@ -90,8 +92,10 @@ importFrom(ggplot2,
   .data,
   aes,
   element_blank,
+  element_rect,
   element_text,
   facet_grid,
+  geom_point,
   geom_segment,
   geom_tile,
   ggplot,
@@ -101,12 +105,16 @@ importFrom(ggplot2,
   scale_y_continuous,
   scale_y_discrete,
   theme,
-  theme_void
+  theme_void,
+  xlab,
+  ylab
 )
 importFrom(grid,unit)
 importFrom(stats,
   as.dendrogram,
   as.dist,
+  cmdscale,
   dist,
-  hclust
+  hclust,
+  prcomp
 )

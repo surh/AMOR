@@ -355,18 +355,7 @@ heatgg.Dataset <- function(Dat, order.samples.by = NULL, order.taxa.by = NULL,
     stop("ERROR: at least two ", what, " are needed for clustering.",
          call. = FALSE)
   }
-  if(identical(distfun, beta_diversity)){
-    d <- beta_diversity(m, sample_dim = 1)
-  }else{
-    d <- distfun(m)
-  }
-  if(any(!is.finite(d))){
-    stop("ERROR: the distances between ", what, " contain missing or ",
-         "infinite values (e.g. Bray-Curtis between two ", what,
-         " without counts). Remove them first, e.g. with clean().",
-         call. = FALSE)
-  }
-  hclust(d, method = method)
+  hclust(.row_dist(m, distfun, what), method = method)
 }
 
 # Dendrogram plot aligned with the heatmap tiles. Leaves are at positions

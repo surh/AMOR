@@ -3,7 +3,8 @@
 ID columns instead of row names. Only `create_dataset` and its accessors,
 `beta_diversity`, `clean`, `collapse_matrix`, `get_tax_level`,
 `collapse_by_taxonomy`, `find_good_samples`, `find_measurable_taxa`,
-`filter_dataset`, `heatgg` and `normalize` have been updated so far.
+`filter_dataset`, `heatgg`, `normalize`, `PCA`, `PCO` and the `plotgg`
+methods for them have been updated so far.
 
 1. `create_dataset` now stores `Tab`, `Map` and `Tax` as tibbles. `Tab` and
 `Tax` require a `taxon_id` column, and `Map` a `sample_id` column. IDs are
@@ -95,7 +96,25 @@ frequencies; `norm` can also be the name of a numeric Map variable or a
 numeric vector. It no longer multiplies by 100: use the new `scale` argument
 (e.g. `scale = 100` for percentages). Zero or missing normalization values
 give an error naming the samples. Might break backwards compatibility.
-25. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+25. `PCA` and `PCO` work with tibble-based Datasets, and also accept a Tab
+tibble or a matrix (and `PCO` a `dist` object). `PCO` accepts
+`distfun = beta_diversity` for Bray-Curtis ordinations, and gives a clear
+error when distances are missing. `PCA` returns all components by default
+(`dim = NULL`), keeps matrices when `dim = 1`, and gives a clear error for
+constant taxa with `cor = TRUE`. The `dim` argument is validated in both.
+26. New `print` methods for `PCA` and `PCO` objects, and `summary`/`print`
+methods accept `...`.
+27. `plotgg.PCA` and `plotgg.PCO` work with tibble metadata (matched by
+`sample_id`), check that components and aesthetic variables exist, and use
+the current ggplot2 API (`.data`, `linewidth`, no `aes_string` or
+`require(grid)`). They now live in `R/PCA.r` and `R/PCO.r`, and
+`plotgg.site.diversity` in `R/site_diversity.r`.
+28. The `plotgg` generic is now `plotgg(x, ...)` and its help page lists all
+its methods with links. The first argument of `plotgg.site.diversity` was
+renamed from `sitediv` to `x`. Might break backwards compatibility.
+29. `theme_blackbox` uses `linewidth` instead of the deprecated `size`, and no
+longer draws the panel border around legend keys.
+30. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2

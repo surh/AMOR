@@ -4,15 +4,46 @@
 \alias{plotgg}
 \title{Make ggplot2 plot}
 \usage{
-plotgg(...)
+plotgg(x, ...)
+}
+\arguments{
+\item{x}{An object of a class with a \code{plotgg} method (see Methods).}
+
+\item{...}{Arguments passed to the method.}
+}
+\value{
+A ggplot2 object.
 }
 \description{
-Generic plot function for ggplot2
+Generic function to plot AMOR objects with ggplot2. Call
+\code{plotgg(x, ...)} on an object, and the method for its class is used.
+See the help page of each method for its arguments.
+}
+\section{Methods}{
+
+\describe{
+\item{\code{\link{plotgg.PCA}}}{Samples (and optionally taxa loadings,
+as a biplot) in two components of a principal component analysis, as
+returned by \code{\link{PCA}}.}
+\item{\code{\link{plotgg.PCO}}}{Samples in two axes of a principal
+coordinates analysis, as returned by \code{\link{PCO}}.}
+\item{\code{\link{plotgg.site.diversity}}}{Diversity as a function of the
+number of sites (samples), as returned by \code{\link{site_diversity}}
+and \code{\link{compare_site_diversity}}.}
+}
+}
+
+\examples{
+data(Rhizo)
+data(Rhizo.map)
+Dat <- create_dataset(Rhizo, Rhizo.map)
+plotgg(PCA(Dat), col = "fraction")
+plotgg(PCO(Dat, distfun = beta_diversity), col = "fraction")
 }
 \seealso{
 \code{\link{plotgg.PCA}}, \code{\link{plotgg.PCO}},
-\code{\link{plotgg.site.diversity}}
+\code{\link{plotgg.site.diversity}}, \code{\link{heatgg}}
 }
 \author{
-Sur fron Dangl Lab
+Sur Herrera Paredes
 }

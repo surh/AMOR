@@ -12,9 +12,10 @@ theme_blackbox <- function(border.size = 3){
   theme(axis.text = element_text(color="black"),
         axis.title = element_text(face="bold"),
         panel.background = element_rect(color = "black",
-                                        size = border.size,
+                                        linewidth = border.size,
                                         fill = NA),
-        panel.grid = element_blank())
+        panel.grid = element_blank(),
+        legend.key = element_blank())
 }
   
   
