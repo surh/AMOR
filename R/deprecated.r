@@ -26,6 +26,13 @@
 #' \item{\code{plotgg_var}}{Use \code{\link{plotgg.Dataset}}, i.e.
 #' \code{plotgg(Dat, variable = , x_var = , col = )}. It also still
 #' accepts a metadata table (\code{Map}) alone.}
+#' \item{\code{read.am}}{Use \code{\link{read_dataset}}. Format "am" is
+#' read as "tsv" and "qiime" as "qiime". \code{taxonomy} keeps its old
+#' meaning (\code{FALSE} by default, and column numbers do not count the
+#' taxon ID column). With \code{simplify = TRUE} it returns the abundance
+#' matrix.}
+#' \item{\code{write.qiime}}{Use \code{\link{write_dataset}}, which writes
+#' the "qiime" format by default.}
 #' }
 #'
 #' @param x,Tab,Dat The abundance data: a Dataset, a Tab tibble or a
@@ -42,14 +49,22 @@
 #' For \code{plotgg_var}, a metadata table (or a Dataset) with the variable
 #' to plot.
 #' @param taxon,col,theme See \code{\link{plotgg.Dataset}}.
-#' @param x Map variable for the x-axis (\code{x_var} in
-#' \code{\link{plotgg.Dataset}}).
+#' @param file For \code{read.am}, the file to read; for
+#' \code{write.qiime}, the file to write.
+#' @param format For \code{read.am}, "am" or "qiime".
+#' @param taxonomy For \code{read.am}, \code{FALSE} or the taxonomy
+#' column (name, or number not counting the taxon ID column).
+#' @param simplify For \code{read.am}, whether to return only the
+#' abundance matrix.
+#' @param x For \code{plotgg_taxon} and \code{plotgg_var}, the Map
+#' variable for the x-axis (\code{x_var} in \code{\link{plotgg.Dataset}}).
+#' For \code{write.qiime}, the Dataset or abundance table to write.
 #' @param var.name For \code{plotgg_taxon}, the y-axis label. For
 #' \code{plotgg_var}, the variable to plot.
 #' @param ... Arguments passed to the replacement function.
 #'
 #' @name AMOR-deprecated
-#' @aliases measurable_taxa findGoodOTUs findGoodSamples phylogram plotgg_rankabun2 plotgg_taxon plotgg_var
+#' @aliases measurable_taxa findGoodOTUs findGoodSamples phylogram plotgg_rankabun2 plotgg_taxon plotgg_var read.am write.qiime
 #'
 #' @examples
 #' data(Rhizo)
@@ -178,6 +193,37 @@ plotgg_var <- function(Map, var.name, x, col = NULL,
     stop("ERROR: Map must be a Dataset or a data.frame.", call. = FALSE)
   }
   .plotgg_values(Map, y = var.name, x_var = x, col = col, theme = theme)
+}
+
+#' @rdname AMOR-deprecated
+#' @export
+read.am <- function(file, format = "am", taxonomy = FALSE,
+                    simplify = FALSE){
+  .Deprecated("read_dataset", package = "AMOR",
+              msg = paste("'read.am' is deprecated and will be removed in a",
+                          "future version. Use 'read_dataset' instead."))
+  if(!(format %in% c("am", "qiime"))){
+    stop("Unknown format\n", call. = TRUE)
+  }
+  if(is.numeric(taxonomy)){
+    taxonomy <- taxonomy + 1
+  }
+  Dat <- read_dataset(file, format = if(format == "am") "tsv" else "qiime",
+                      taxonomy = taxonomy)
+  if(simplify){
+    return(.tab_matrix(Dat$Tab))
+  }
+  Dat
+}
+
+#' @rdname AMOR-deprecated
+#' @export
+write.qiime <- function(x, file){
+  .Deprecated("write_dataset", package = "AMOR",
+              msg = paste("'write.qiime' is deprecated and will be removed",
+                          "in a future version. Use 'write_dataset'",
+                          "instead."))
+  write_dataset(x, file, format = "qiime")
 }
 
 # Old behaviour of measurable_taxa, implemented with the new functions

@@ -40,8 +40,8 @@ reference:
   - title: "I/O"
     desc: "Functions for reading and writing data."
     contents:
-      - read.am
-      - write.qiime
+      - read_dataset
+      - write_dataset
   - title: "Miscellaneous"
     desc: "Miscellaneous functions."
     contents:

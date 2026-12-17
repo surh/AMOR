@@ -94,7 +94,11 @@ Each one emits a deprecation warning.</p>
 <span>  <span class="va">Dat</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">plotgg_var</span><span class="op">(</span><span class="va">Map</span>, <span class="va">var.name</span>, <span class="va">x</span>, col <span class="op">=</span> <span class="cn">NULL</span>, theme <span class="op">=</span> <span class="fu"><a href="theme_blackbox.html">theme_blackbox</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">Dat</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">plotgg_var</span><span class="op">(</span><span class="va">Map</span>, <span class="va">var.name</span>, <span class="va">x</span>, col <span class="op">=</span> <span class="cn">NULL</span>, theme <span class="op">=</span> <span class="fu"><a href="theme_blackbox.html">theme_blackbox</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">Dat</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">read.am</span><span class="op">(</span><span class="va">file</span>, format <span class="op">=</span> <span class="st">"am"</span>, taxonomy <span class="op">=</span> <span class="cn">FALSE</span>, simplify <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">write.qiime</span><span class="op">(</span><span class="va">x</span>, <span class="va">file</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div id="arguments">
@@ -145,9 +149,29 @@ to plot.</p></dd>
 <code>plotgg_var</code>, the variable to plot.</p></dd>
 
 
+<dt id="arg-file">file<a class="anchor" aria-label="anchor" href="#arg-file"></a></dt>
+<dd><p>For <code>read.am</code>, the file to read; for
+<code>write.qiime</code>, the file to write.</p></dd>
+
+
+<dt id="arg-format">format<a class="anchor" aria-label="anchor" href="#arg-format"></a></dt>
+<dd><p>For <code>read.am</code>, "am" or "qiime".</p></dd>
+
+
+<dt id="arg-taxonomy">taxonomy<a class="anchor" aria-label="anchor" href="#arg-taxonomy"></a></dt>
+<dd><p>For <code>read.am</code>, <code>FALSE</code> or the taxonomy
+column (name, or number not counting the taxon ID column).</p></dd>
+
+
+<dt id="arg-simplify">simplify<a class="anchor" aria-label="anchor" href="#arg-simplify"></a></dt>
+<dd><p>For <code>read.am</code>, whether to return only the
+abundance matrix.</p></dd>
+
+
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>Map variable for the x-axis (<code>x_var</code> in
-<code><a href="plotgg.Dataset.html">plotgg.Dataset</a></code>).</p></dd>
+<dd><p>For <code>plotgg_taxon</code> and <code>plotgg_var</code>, the Map
+variable for the x-axis (<code>x_var</code> in <code><a href="plotgg.Dataset.html">plotgg.Dataset</a></code>).
+For <code>write.qiime</code>, the Dataset or abundance table to write.</p></dd>
 
 </dl></div>
     <div id="details">
@@ -188,6 +212,17 @@ label.</p></dd>
 <dd><p>Use <code><a href="plotgg.Dataset.html">plotgg.Dataset</a></code>, i.e.
 <code>plotgg(Dat, variable = , x_var = , col = )</code>. It also still
 accepts a metadata table (<code>Map</code>) alone.</p></dd>
+
+<dt><code>read.am</code></dt>
+<dd><p>Use <code><a href="read_dataset.html">read_dataset</a></code>. Format "am" is
+read as "tsv" and "qiime" as "qiime". <code>taxonomy</code> keeps its old
+meaning (<code>FALSE</code> by default, and column numbers do not count the
+taxon ID column). With <code>simplify = TRUE</code> it returns the abundance
+matrix.</p></dd>
+
+<dt><code>write.qiime</code></dt>
+<dd><p>Use <code><a href="write_dataset.html">write_dataset</a></code>, which writes
+the "qiime" format by default.</p></dd>
 
 
 </dl></div>

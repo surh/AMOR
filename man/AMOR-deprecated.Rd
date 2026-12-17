@@ -9,6 +9,8 @@
 \alias{plotgg_rankabun2}
 \alias{plotgg_taxon}
 \alias{plotgg_var}
+\alias{read.am}
+\alias{write.qiime}
 \title{Deprecated functions in AMOR}
 \usage{
 measurable_taxa(
@@ -51,6 +53,10 @@ plotgg_taxon(
 )
 
 plotgg_var(Map, var.name, x, col = NULL, theme = theme_blackbox(), Dat)
+
+read.am(file, format = "am", taxonomy = FALSE, simplify = FALSE)
+
+write.qiime(x, file)
 }
 \arguments{
 \item{x, Tab, Dat}{The abundance data: a Dataset, a Tab tibble or a
@@ -79,8 +85,20 @@ to plot.}
 \item{var.name}{For \code{plotgg_taxon}, the y-axis label. For
 \code{plotgg_var}, the variable to plot.}
 
-\item{x}{Map variable for the x-axis (\code{x_var} in
-\code{\link{plotgg.Dataset}}).}
+\item{file}{For \code{read.am}, the file to read; for
+\code{write.qiime}, the file to write.}
+
+\item{format}{For \code{read.am}, "am" or "qiime".}
+
+\item{taxonomy}{For \code{read.am}, \code{FALSE} or the taxonomy
+column (name, or number not counting the taxon ID column).}
+
+\item{simplify}{For \code{read.am}, whether to return only the
+abundance matrix.}
+
+\item{x}{For \code{plotgg_taxon} and \code{plotgg_var}, the Map
+variable for the x-axis (\code{x_var} in \code{\link{plotgg.Dataset}}).
+For \code{write.qiime}, the Dataset or abundance table to write.}
 }
 \description{
 These functions still work but will be removed in a future version.
@@ -110,6 +128,13 @@ label.}
 \item{\code{plotgg_var}}{Use \code{\link{plotgg.Dataset}}, i.e.
 \code{plotgg(Dat, variable = , x_var = , col = )}. It also still
 accepts a metadata table (\code{Map}) alone.}
+\item{\code{read.am}}{Use \code{\link{read_dataset}}. Format "am" is
+read as "tsv" and "qiime" as "qiime". \code{taxonomy} keeps its old
+meaning (\code{FALSE} by default, and column numbers do not count the
+taxon ID column). With \code{simplify = TRUE} it returns the abundance
+matrix.}
+\item{\code{write.qiime}}{Use \code{\link{write_dataset}}, which writes
+the "qiime" format by default.}
 }
 }
 \examples{

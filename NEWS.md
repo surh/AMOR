@@ -5,8 +5,9 @@ ID columns instead of row names. Only `create_dataset` and its accessors,
 `collapse_by_taxonomy`, `find_good_samples`, `find_measurable_taxa`,
 `filter_dataset`, `heatgg`, `normalize`, `PCA`, `PCO`, the `plotgg`
 methods for them, `taxogram` (formerly `phylogram`), `plotgg_rankabun` and
-`plotgg.Dataset` (formerly `plotgg_taxon` and `plotgg_var`), `pool_samples`
-and `rarefaction` have been updated so far.
+`plotgg.Dataset` (formerly `plotgg_taxon` and `plotgg_var`), `pool_samples`,
+`rarefaction`, `read_dataset` and `write_dataset` (formerly `read.am` and
+`write.qiime`) have been updated so far.
 
 1. `create_dataset` now stores `Tab`, `Map` and `Tax` as tibbles. `Tab` and
 `Tax` require a `taxon_id` column, and `Map` a `sample_id` column. IDs are
@@ -196,7 +197,28 @@ only a matrix, returning a matrix), with optional `Map` and `Tax`. It gives
 clear errors for non-count data, invalid `sample` values, and samples with
 fewer counts than the sample size (naming them). The same seed gives the
 same result as before. Might break backwards compatibility.
-46. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+46. New `read_dataset` and `write_dataset` replace `read.am` and
+`write.qiime`, which still work but emit a deprecation warning and will be
+removed in a future version (see `?"AMOR-deprecated"`). `read.am` keeps its
+old arguments, including `simplify`.
+47. `read_dataset` reads tibble-based Datasets from QIIME 1 and QIIME 2
+(tables exported with `biom convert --to-tsv`, the default format "qiime"),
+plain tsv/csv, mothur (`.shared`, with `label` to choose a cutoff) and DADA2
+(sequence tables as `.rds` or text) files. Optional `tax_file` (QIIME 2
+`taxonomy.tsv`, mothur `.cons.taxonomy`, DADA2 `assignTaxonomy` output or
+any table) and `map_file` (QIIME 2 or QIIME 1 metadata, or any table) add
+`Tax` and `Map`. Taxonomy columns in the table are detected automatically,
+taxonomy strings are cleaned (spaces after ";" and mothur confidence values
+removed), and IDs are always read as character. Extra taxa or samples in
+the taxonomy or metadata files are dropped with a message.
+48. `write_dataset` writes Datasets (or Tab tibbles/matrices) in "qiime"
+(default), tsv, csv and mothur formats, optionally with the taxonomy as a
+column (`taxonomy = TRUE`) and with `tax_file` and `map_file`, in formats
+that QIIME 2 and mothur can import and that `read_dataset` reads back
+unchanged. The "qiime" header is now "# Constructed from biom file"
+(previously "# QIIME v1.3.0 OTU table"). Native QIIME 2 `.qza` and BIOM
+files are not supported yet.
+49. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2
