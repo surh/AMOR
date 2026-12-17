@@ -14,7 +14,5 @@ bootstrap or other. Might be useful
 10. read_dataset/write_dataset: read native QIIME 2 artifacts (.qza) and
 BIOM files (HDF5 BIOM 2.x needs rhdf5; JSON BIOM 1.0 needs jsonlite), and
 write DADA2 tables.
-11. Move away from travis and use use GitHub Actions with the R community's
-ready-made workflows from r-lib/actions.
 12. Include covr to verify test coverage (https://covr.r-lib.org/).
 13. Check pkgdown uses github actions.
