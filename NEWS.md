@@ -1,4 +1,4 @@
-# AMOR 0.3-0 (dev)
+# AMOR 0.3-0
 **Breaking change:** Dataset objects are now built from tibbles with explicit
 ID columns instead of row names. Only `create_dataset` and its accessors,
 `beta_diversity`, `clean`, `collapse_matrix`, `get_tax_level`,
