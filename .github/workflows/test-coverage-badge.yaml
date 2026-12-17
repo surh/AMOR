@@ -1,0 +1,79 @@
+# Computes test coverage with covr and publishes an SVG badge to the
+# 'badges' branch of this repository (no external services needed).
+on:
+  push:
+    branches: [master, dev]
+  workflow_dispatch:
+
+name: test-coverage-badge
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coverage-badge
+  cancel-in-progress: false
+
+jobs:
+  test-coverage-badge:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      BRANCH: ${{ github.ref_name }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::covr
+          needs: coverage
+
+      - name: Compute coverage and write badge
+        shell: Rscript {0}
+        run: |
+          cov <- covr::package_coverage()
+          print(cov)
+          pct <- covr::percent_coverage(cov)
+          cat(sprintf("Total coverage: %.2f%%\n", pct))
+
+          color <- if (pct >= 90) "#4c1" else if (pct >= 80) "#dfb317" else
+            if (pct >= 60) "#fe7d37" else "#e05d44"
+          value <- sprintf("%.0f%%", pct)
+          svg <- sprintf('<svg xmlns="http://www.w3.org/2000/svg" width="104" height="20" role="img" aria-label="coverage: %s">
+          <linearGradient id="s" x2="0" y2="100%%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient>
+          <clipPath id="r"><rect width="104" height="20" rx="3" fill="#fff"/></clipPath>
+          <g clip-path="url(#r)"><rect width="61" height="20" fill="#555"/><rect x="61" width="43" height="20" fill="%s"/><rect width="104" height="20" fill="url(#s)"/></g>
+          <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+          <text x="31.5" y="15" fill="#010101" fill-opacity=".3">coverage</text><text x="31.5" y="14">coverage</text>
+          <text x="82.5" y="15" fill="#010101" fill-opacity=".3">%s</text><text x="82.5" y="14">%s</text></g></svg>\n',
+            value, color, value, value)
+          dir.create("badge-out", showWarnings = FALSE)
+          writeLines(svg, file.path("badge-out", sprintf("coverage-%s.svg", Sys.getenv("BRANCH"))), sep = "")
+
+      - name: Publish badge to 'badges' branch
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          repo_url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          rm -rf badges-branch
+          if git ls-remote --exit-code --heads "$repo_url" badges > /dev/null; then
+            git clone --depth 1 --branch badges "$repo_url" badges-branch
+          else
+            git init badges-branch
+            git -C badges-branch checkout --orphan badges
+            git -C badges-branch remote add origin "$repo_url"
+          fi
+          cp badge-out/*.svg badges-branch/
+          cd badges-branch
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Badge unchanged"
+          else
+            git commit -m "Update coverage badge for ${BRANCH}"
+            git push origin badges
+          fi

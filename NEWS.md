@@ -2,6 +2,7 @@
 1. Updating zenodo badge.
 2. Updating TODO list.
 3. Replaced Travis CI with GitHub Actions R-CMD-check workflow (r-lib/actions).
+4. Added covr test coverage report and badge via GitHub Actions.
 
 # AMOR 0.3-0
 **Breaking change:** Dataset objects are now built from tibbles with explicit
