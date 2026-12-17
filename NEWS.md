@@ -7,7 +7,8 @@ ID columns instead of row names. Only `create_dataset` and its accessors,
 methods for them, `taxogram` (formerly `phylogram`), `plotgg_rankabun` and
 `plotgg.Dataset` (formerly `plotgg_taxon` and `plotgg_var`), `pool_samples`,
 `rarefaction`, `read_dataset` and `write_dataset` (formerly `read.am` and
-`write.qiime`) have been updated so far.
+`write.qiime`), `site_diversity`, `compare_site_diversity` and
+`total_richness` have been updated so far.
 
 1. `create_dataset` now stores `Tab`, `Map` and `Tax` as tibbles. `Tab` and
 `Tax` require a `taxon_id` column, and `Map` a `sample_id` column. IDs are
@@ -218,7 +219,22 @@ that QIIME 2 and mothur can import and that `read_dataset` reads back
 unchanged. The "qiime" header is now "# Constructed from biom file"
 (previously "# QIIME v1.3.0 OTU table"). Native QIIME 2 `.qza` and BIOM
 files are not supported yet.
-49. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+49. `site_diversity` and `compare_site_diversity` work with tibble-based
+Datasets, and their default methods accept a Tab tibble or a matrix (plus
+`Map`), building a Dataset with `create_dataset`. They return tibbles of
+class `site.diversity`, with the same columns as before, and the same seed
+gives the same results as before. `site_diversity` is now a generic, and its
+`factor` and `group` arguments are optional (all samples are used, as group
+"all"). `compare_site_diversity` now works with character Map columns
+(previously it failed unless the column was a factor) and skips samples with
+missing values. Arguments, groups and the output of `divfun` are checked.
+50. `plotgg.site.diversity` now uses its `p` argument for the interval
+(previously always 95%). The ribbon is drawn under the line without an
+outline, the axes are labelled, and `p` and the input are checked.
+51. `total_richness` accepts a Dataset, a Tab tibble or a vector (one
+sample) besides a matrix. The examples of the diversity functions show a
+Shannon diversity function that does not need `vegan`.
+52. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2

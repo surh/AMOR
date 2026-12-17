@@ -35,7 +35,7 @@
 #' the "qiime" format by default.}
 #' }
 #'
-#' @param x,Tab,Dat The abundance data: a Dataset, a Tab tibble or a
+#' @param Tab,Dat The abundance data: a Dataset, a Tab tibble or a
 #' matrix. \code{Tab} and \code{Dat} are the argument names used by the old
 #' \code{measurable_taxa} methods.
 #' @param min_reads_otu,min_samples_otu,method See
@@ -56,9 +56,11 @@
 #' column (name, or number not counting the taxon ID column).
 #' @param simplify For \code{read.am}, whether to return only the
 #' abundance matrix.
-#' @param x For \code{plotgg_taxon} and \code{plotgg_var}, the Map
-#' variable for the x-axis (\code{x_var} in \code{\link{plotgg.Dataset}}).
-#' For \code{write.qiime}, the Dataset or abundance table to write.
+#' @param x For \code{measurable_taxa} and \code{findGoodOTUs}, the
+#' abundance data: a Dataset, a Tab tibble or a matrix. For
+#' \code{plotgg_taxon} and \code{plotgg_var}, the Map variable for the
+#' x-axis (\code{x_var} in \code{\link{plotgg.Dataset}}). For
+#' \code{write.qiime}, the Dataset or abundance table to write.
 #' @param var.name For \code{plotgg_taxon}, the y-axis label. For
 #' \code{plotgg_var}, the variable to plot.
 #' @param ... Arguments passed to the replacement function.

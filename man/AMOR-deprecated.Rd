@@ -59,7 +59,13 @@ read.am(file, format = "am", taxonomy = FALSE, simplify = FALSE)
 write.qiime(x, file)
 }
 \arguments{
-\item{x, Tab, Dat}{The abundance data: a Dataset, a Tab tibble or a
+\item{x}{For \code{measurable_taxa} and \code{findGoodOTUs}, the
+abundance data: a Dataset, a Tab tibble or a matrix. For
+\code{plotgg_taxon} and \code{plotgg_var}, the Map variable for the
+x-axis (\code{x_var} in \code{\link{plotgg.Dataset}}). For
+\code{write.qiime}, the Dataset or abundance table to write.}
+
+\item{Tab, Dat}{The abundance data: a Dataset, a Tab tibble or a
 matrix. \code{Tab} and \code{Dat} are the argument names used by the old
 \code{measurable_taxa} methods.}
 
@@ -95,10 +101,6 @@ column (name, or number not counting the taxon ID column).}
 
 \item{simplify}{For \code{read.am}, whether to return only the
 abundance matrix.}
-
-\item{x}{For \code{plotgg_taxon} and \code{plotgg_var}, the Map
-variable for the x-axis (\code{x_var} in \code{\link{plotgg.Dataset}}).
-For \code{write.qiime}, the Dataset or abundance table to write.}
 }
 \description{
 These functions still work but will be removed in a future version.

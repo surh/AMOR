@@ -105,7 +105,15 @@ Each one emits a deprecation warning.</p>
     <h2>Arguments</h2>
 
 
-<dl><dt id="arg-x-tab-dat">x, Tab, Dat<a class="anchor" aria-label="anchor" href="#arg-x-tab-dat"></a></dt>
+<dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
+<dd><p>For <code>measurable_taxa</code> and <code>findGoodOTUs</code>, the
+abundance data: a Dataset, a Tab tibble or a matrix. For
+<code>plotgg_taxon</code> and <code>plotgg_var</code>, the Map variable for the
+x-axis (<code>x_var</code> in <code><a href="plotgg.Dataset.html">plotgg.Dataset</a></code>). For
+<code>write.qiime</code>, the Dataset or abundance table to write.</p></dd>
+
+
+<dt id="arg-tab-dat">Tab, Dat<a class="anchor" aria-label="anchor" href="#arg-tab-dat"></a></dt>
 <dd><p>The abundance data: a Dataset, a Tab tibble or a
 matrix. <code>Tab</code> and <code>Dat</code> are the argument names used by the old
 <code>measurable_taxa</code> methods.</p></dd>
@@ -166,12 +174,6 @@ column (name, or number not counting the taxon ID column).</p></dd>
 <dt id="arg-simplify">simplify<a class="anchor" aria-label="anchor" href="#arg-simplify"></a></dt>
 <dd><p>For <code>read.am</code>, whether to return only the
 abundance matrix.</p></dd>
-
-
-<dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>For <code>plotgg_taxon</code> and <code>plotgg_var</code>, the Map
-variable for the x-axis (<code>x_var</code> in <code><a href="plotgg.Dataset.html">plotgg.Dataset</a></code>).
-For <code>write.qiime</code>, the Dataset or abundance table to write.</p></dd>
 
 </dl></div>
     <div id="details">

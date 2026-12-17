@@ -38,6 +38,8 @@ S3method(print,summary.PCA)
 S3method(print,summary.PCO)
 S3method(rarefaction,Dataset)
 S3method(rarefaction,default)
+S3method(site_diversity,Dataset)
+S3method(site_diversity,default)
 S3method(subset,Dataset)
 S3method(summary,PCA)
 S3method(summary,PCO)
@@ -125,6 +127,7 @@ importFrom(stats,
   hclust,
   prcomp,
   qchisq,
-  qnorm
+  qnorm,
+  sd
 )
 importFrom(tidyr,pivot_longer)
