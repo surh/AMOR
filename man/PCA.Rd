@@ -6,48 +6,78 @@
 \alias{PCA.Dataset}
 \title{Principal Component Analysis}
 \usage{
-PCA(x, cor, dim)
+PCA(x, ...)
 
-\method{PCA}{default}(x, cor = FALSE, dim = min(nrow(x), ncol(x)))
+\method{PCA}{default}(x, cor = FALSE, dim = NULL, ...)
 
-\method{PCA}{Dataset}(x, cor = FALSE, dim = min(nrow(x$Tab), ncol(x$Tab)))
+\method{PCA}{Dataset}(x, cor = FALSE, dim = NULL, ...)
 }
 \arguments{
-\item{x}{Numeric matrix where samples are columns and rows are species, or a
-Dataset object, see \code{\link{create_dataset}}.}
+\item{x}{A Dataset object, a Tab tibble, or a numeric matrix with samples
+as columns and taxa as rows.}
+
+\item{...}{Other arguments passed to the default method.}
 
 \item{cor}{logical value indicating whether the correlation matrix should
-be used instead of the covariance matrix.}
+be used instead of the covariance matrix, i.e. whether taxa are scaled to
+unit variance. Taxa with constant abundance must be removed first (e.g.
+with \code{\link{clean}} or \code{\link{filter_dataset}}).}
 
-\item{dim}{Number of dimensions to return.}
+\item{dim}{Number of components to return. By default (\code{NULL}) all
+of them.}
 }
 \value{
-A \code{PCA} object. Includes the same attributes as a
-\code{\link{pca}} object from the \code{\link{labdsv}} package.
-When the Dataset method is used, it includes two additional slots:
-\itemize{
-\item{"Map"}{The Mapping file for the samples.}
-\item{"Tax"}{The Taxonomic information of the taxa.}}
+A \code{PCA} object, a list with:
+\describe{
+\item{scores}{Matrix of sample scores (samples as rows, components
+\code{PC1}, \code{PC2}, ... as columns).}
+\item{loadings}{Matrix of taxon loadings (taxa as rows, components as
+columns).}
+\item{sdev}{Standard deviation of each component.}
+\item{totvar}{Total variance.}
+\item{Map}{The sample metadata (\code{Map}) of the Dataset, or
+\code{NULL}.}
+\item{Tax}{The taxonomy (\code{Tax}) of the Dataset, or \code{NULL}.}
+}
+There are \code{print}, \code{summary} and \code{\link{plotgg.PCA}}
+methods for it.
 }
 \description{
-Function that performs principal component analysis on an abundance matrix.
+Performs principal component analysis (PCA) of the samples in an
+abundance table.
 }
 \details{
-This function is the same as function \code{\link{pca}} from the
-\code{\link{labdsv}} package, but includes a methdod for Dataset objects.
+The abundances can be given as a Dataset object (see
+\code{\link{create_dataset}}), a tibble with a \code{taxon_id} column and
+one numeric column per sample (the \code{Tab} element of a Dataset), or a
+numeric matrix with taxa as rows and samples as columns. Samples are the
+observations and taxa the variables of the PCA, which is computed with
+\code{\link[stats]{prcomp}} on centered data. It is equivalent to
+\code{pca} from the \pkg{labdsv} package, which is not required.
 }
 \examples{
 data(Rhizo)
 data(Rhizo.map)
-Dat <- create_dataset(Rhizo,Rhizo.map)
+Dat <- create_dataset(Rhizo, Rhizo.map)
+
 Dat.pca <- PCA(Dat)
-plotgg(Dat.pca,col="accession",shape="fraction",point_size=4,biplot=TRUE)
+Dat.pca
 summary(Dat.pca)
+plotgg(Dat.pca, col = "accession", shape = "fraction", point_size = 4,
+       biplot = TRUE)
+
+# From a Tab tibble or a matrix (no metadata attached)
+pca2 <- PCA(Rhizo, dim = 5)
+pca2
+all.equal(pca2$scores, Dat.pca$scores[, 1:5])
+
+# Using the correlation matrix requires removing constant taxa
+summary(PCA(clean(Dat, verbose = FALSE), cor = TRUE))
 }
 \seealso{
-\link{create_dataset}, \link{pca}, \link{PCO}, \link{pco},
-\link{plotgg.pca}
+\code{\link{plotgg.PCA}}, \code{\link{PCO}},
+\code{\link{create_dataset}}, \code{\link[stats]{prcomp}}
 }
 \author{
-Sur from Dangl Lab.
+Sur Herrera Paredes
 }

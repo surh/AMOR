@@ -1,3 +1,5 @@
+url: https://surh.github.io/AMOR
+
 reference:
   - title: "Handling Datasets"
     desc: "Functions for manipulating Dataset objects."
@@ -6,10 +8,9 @@ reference:
       - collapse_by_taxonomy
       - create_dataset
       - find_good_samples
-      - measurable_taxa
+      - find_measurable_taxa
+      - filter_dataset
       - normalize
-      - remove_samples
-      - remove_taxons
       - samples
       - pool_samples
       - rarefaction
@@ -19,43 +20,39 @@ reference:
     desc: "Plotting functions."
     contents:
       - heatgg
-      - phylogram
+      - taxogram
       - plotgg.PCA
       - plotgg.PCO
       - plotgg
       - plotgg.site.diversity
       - plotgg_rankabun
-      - plotgg_rankabun2
-      - plotgg_taxon
-      - plotgg_var
+      - plotgg.Dataset
       - theme_blackbox
   - title: "Analysis"
     desc: "Functions for statistical analysis."
     contents:
       - beta_diversity
-      - bootstrap_glm
       - compare_site_diversity
-      - matrix_glm
-      - matrix_glmNB
       - PCA
       - PCO
       - site_diversity
-      - subset.Dataset
-      - summary.bootglm
-      - summary.matrix.glm
+      - subset_dataset
   - title: "I/O"
     desc: "Functions for reading and writing data."
     contents:
-      - read.am
-      - write.qiime
+      - read_dataset
+      - write_dataset
   - title: "Miscellaneous"
     desc: "Miscellaneous functions."
     contents:
       - AMOR-package
+      - AMOR-deprecated
       - collapse_matrix
       - get_tax_level
-      - print.summary.bootglm
       - total_richness
   - title: "Data"
     desc: "Data objects"
     contents:
+      - Rhizo
+      - Rhizo.map
+      - Rhizo.tax

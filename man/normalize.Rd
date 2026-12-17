@@ -4,16 +4,73 @@
 \alias{normalize}
 \title{Normalize}
 \usage{
-normalize(Dat, norm = NULL)
+normalize(Dat, norm = NULL, scale = 1)
 }
 \arguments{
-\item{Dat}{A Dataset object.}
+\item{Dat}{A Dataset object (see \code{\link{create_dataset}}).}
 
-\item{norm}{Either a string indicating the variable name from
-Map to use for normalization, or a numeric vector with normalization
-values}
+\item{norm}{\code{NULL} (default) to normalize by the total abundance of
+each sample; a string indicating the numeric variable name from Map to use
+for normalization; or a numeric vector with one normalization value per
+sample.}
+
+\item{scale}{A positive number by which the normalized abundances are
+multiplied. E.g. 100 for percentages, or 1e6 for "per million".}
+}
+\value{
+A Dataset object whose \code{Tab} has the normalized abundances.
+Its \code{Map} and \code{Tax} are the same as in \code{Dat}.
 }
 \description{
-Takes a dataset object and normalizes the abundance
-matrix by a variable from Map or a vector provided.
+Takes a Dataset object and normalizes the abundances of each sample, by
+dividing them by a normalization value per sample.
+}
+\details{
+The normalization value of each sample is:
+\itemize{
+\item If \code{norm} is \code{NULL} (default), the total abundance of the
+sample in \code{Dat$Tab}. The result are relative frequencies: the
+abundances of each sample sum to 1 (or to \code{scale}).
+\item If \code{norm} is a single character string, the value of that
+numeric variable in the sample metadata (\code{Dat$Map}, also accessible
+as \code{Dat$Meta}), e.g. a DNA yield or a spike-in count.
+\item If \code{norm} is a numeric vector, its value for the sample.
+It must have one value per sample, in the order of
+\code{\link{samples}(Dat)}.
+}
+Normalization values must be positive and not missing. Samples without
+counts cannot be normalized by their total; remove them first, e.g. with
+\code{\link{clean}} or \code{\link{filter_dataset}}.
+
+The normalized abundances are multiplied by \code{scale}. Before AMOR
+0.3-0 they were always multiplied by 100; use \code{scale = 100} to obtain
+percentages.
+}
+\examples{
+data(Rhizo)
+data(Rhizo.map)
+Dat <- create_dataset(Rhizo, Rhizo.map)
+
+# Relative frequencies: each sample sums to 1
+Dat.rel <- normalize(Dat)
+Dat.rel$Tab[1:5, 1:5]
+summary(colSums(Dat.rel$Tab[, -1]))
+
+# Percentages
+Dat.pct <- normalize(Dat, scale = 100)
+summary(colSums(Dat.pct$Tab[, -1]))
+
+# Normalize by a numeric variable in Map, e.g. a (made-up) DNA yield
+Map <- Rhizo.map
+Map$dna_ng <- seq(10, 50, length.out = nrow(Map))
+Dat2 <- create_dataset(Rhizo, Map)
+Dat2.dna <- normalize(Dat2, norm = "dna_ng")
+Dat2.dna$Tab[1:5, 1:5]
+}
+\seealso{
+\code{\link{create_dataset}}, \code{\link{clean}},
+\code{\link{filter_dataset}}
+}
+\author{
+Sur Herrera Paredes
 }

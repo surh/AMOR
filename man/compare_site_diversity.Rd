@@ -4,74 +4,79 @@
 \alias{compare_site_diversity}
 \alias{compare_site_diversity.default}
 \alias{compare_site_diversity.Dataset}
-\title{Compare diversity accross sites and groups of samples.}
+\title{Compare diversity across sites and groups of samples}
 \usage{
 compare_site_diversity(...)
 
-\method{compare_site_diversity}{default}(Tab, Map, factor, divfun = total_richness, nperm = 20)
+\method{compare_site_diversity}{default}(Tab, Map, ...)
 
-\method{compare_site_diversity}{Dataset}(Dat, factor, divfun = total_richness, nperm = 20)
+\method{compare_site_diversity}{Dataset}(Dat, factor, divfun = total_richness, nperm = 20, ...)
 }
 \arguments{
-\item{Tab}{A numeric matrix of samples as columns and taxa as rows.}
+\item{...}{Arguments passed to the Dataset method.}
 
-\item{Map}{A data.frame containing the variables to be modelled as
-columns and samples as rows. The rows should be named with sample
-IDs and must correspond to the column names from x if an abundance
-matrix was passed}
+\item{Tab}{An abundance table: either a tibble with a \code{taxon_id}
+column and one numeric column per sample, or a numeric matrix with taxa
+as rows and samples as columns, with row and column names.}
 
-\item{factor}{String representing the name of the variable to be
-used for grouping samples. Must correspond to a header name in the
-Mat portion of the Dataset object.}
+\item{Map}{Sample metadata: a tibble with a \code{sample_id} column (see
+\code{\link{create_dataset}}). Optional for \code{site_diversity}
+(needed for \code{factor}), required for \code{compare_site_diversity}.}
 
-\item{divfun}{Function that returns a diversity estimate given a
-matrix of samples. See total_richness and examples to see how to
-define your function.}
+\item{Dat}{A Dataset object (see \code{\link{create_dataset}}).}
+
+\item{factor}{Name of the Map variable used to group samples.}
+
+\item{divfun}{Function that returns a diversity estimate given a matrix
+of samples (see Details). Defaults to \code{\link{total_richness}}.}
 
 \item{nperm}{Number of permutations to perform.}
-
-\item{Dat}{A Dataset object.}
 }
 \value{
-A data.frame of class \code{site.diversity} which contains the following variables:
-\describe{
-  \item{mean}{Mean diversity value of all permutations}
-  \item{sd}{Standard deviation of the diversity estimates estimated from the permutations.}
-  \item{nsites}{Number of sites (ie. samples).}
-  \item{group}{Variable used for selecting the samples.}
-}
+A tibble of class \code{site.diversity}, like the one returned by
+\code{\link{site_diversity}}, with the rows of all groups. Its
+\code{group} column is a factor with the groups as levels.
 }
 \description{
-Performs permuation to estimate diversity as a function
-of adding sites. And does this for samples grouped
-according to a factor.
+Runs \code{\link{site_diversity}} for each group of samples defined by a
+Map variable, to compare how diversity accumulates with the number of
+sites (samples) in each group.
+}
+\details{
+Groups are the levels of \code{factor} if it is a factor (unused levels
+are dropped), or its sorted unique values otherwise. Samples with a
+missing value are not used.
+
+The Dataset method does the work. The default method takes an abundance
+table (a tibble with a \code{taxon_id} column, or a matrix with taxa as
+rows and samples as columns) and its required sample metadata, builds a
+Dataset with \code{\link{create_dataset}}, and calls the Dataset method.
 }
 \examples{
 data(Rhizo)
 data(Rhizo.map)
-data(Rhizo.tax)
-Dat <- create_dataset(Rhizo,Rhizo.map,Rhizo.tax)
+Dat <- create_dataset(Rhizo, Rhizo.map)
 
-sitediv.accession <- compare_site_diversity(Dat = Dat,factor = "accession", divfun = total_richness, 20)
+set.seed(76)
+sitediv.accession <- compare_site_diversity(Dat, factor = "accession",
+                                            nperm = 20)
+sitediv.accession
 plotgg(sitediv.accession)
 
-# The following code requires the vegan package
-# divfun <- function(x){
-#  if(!is.null(ncol(x)))
-#    x <- rowSums(x)
-#  s <- vegan::diversity(x)
-#  return(s)
-# }
+# 90\% intervals, other colours
+plotgg(sitediv.accession, p = c(0.05, 0.95), alpha = 0.3) +
+  ggplot2::scale_colour_brewer(palette = "Set2") +
+  ggplot2::scale_fill_brewer(palette = "Set2")
 
-# sitediv.accession <- compare_site_diversity(Dat = Dat,
-#                                             factor = "accession",
-#                                             divfun = divfun, 20)
-# plotgg(sitediv.accession, alpha = 0.3) +
-#   scale_color_brewer(palette = "Set3") +
-#   scale_fill_brewer(palette = "Set3")
+# Only the means
+plotgg(compare_site_diversity(Dat, factor = "fraction"), confints = FALSE)
+
+# The default method takes the tables directly
+compare_site_diversity(Rhizo, Map = Rhizo.map, factor = "fraction")
 }
 \seealso{
-\link{site_diversity}, \link{total_richness}
+\code{\link{site_diversity}}, \code{\link{total_richness}},
+\code{\link{plotgg.site.diversity}}
 }
 \author{
 Sur Herrera Paredes

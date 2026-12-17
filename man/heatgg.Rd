@@ -8,119 +8,166 @@
 \usage{
 heatgg(...)
 
-\method{heatgg}{default}(
-  Tab,
-  Map,
-  order.samples.by = NULL,
-  facet = NULL,
-  sample.id.var = "SAMPLEID",
-  col.name = "Taxon",
-  value.name = "Abundance",
-  trans = "log",
-  guide = "colourbar",
-  gradientn.colours = c("white", "#67001F"),
-  facet.scales = "free",
-  cluster = FALSE,
-  distfun = dist
-)
+\method{heatgg}{default}(Tab, Map = NULL, ...)
 
 \method{heatgg}{Dataset}(
   Dat,
   order.samples.by = NULL,
+  order.taxa.by = NULL,
   facet = NULL,
-  sample.id.var = "SAMPLEID",
+  sample.id.var = "sample_id",
   col.name = "Taxon",
   value.name = "Abundance",
-  trans = "log",
+  trans = "log1p",
   guide = "colourbar",
   gradientn.colours = c("white", "#67001F"),
   facet.scales = "free",
-  cluster = FALSE,
-  distfun = dist
+  cluster = "none",
+  distfun = dist,
+  hclust.method = "complete",
+  row.width = 0.2,
+  col.width = 0.2,
+  ...
 )
 }
 \arguments{
-\item{Tab}{A numeric matrix with samples as columns and taxons as rows.}
+\item{...}{Arguments passed to the Dataset method.}
 
-\item{Map}{A \code{data.frame} where the row names correspond to the
-column names in Tab, matching metadata to each sample.}
+\item{Tab}{An abundance table: either a tibble with a \code{taxon_id}
+column and one numeric column per sample, or a numeric matrix with taxa
+as rows and samples as columns, with row and column names.}
 
-\item{order.samples.by}{If passed, it must be a character variable with
-the name of a variable in Map (or in the Map attribute of the Dataset object).
-Samples will be ordered according to this variable.}
+\item{Map}{Optional sample metadata: a tibble with a \code{sample_id}
+column (see \code{\link{create_dataset}}).}
 
-\item{facet}{A faccetting formula expression. If passed, samples wll be arrranged
-in panels accroding to \code{\link{facet_grid}}. The variable names should mathc
-those in the Map object.}
+\item{Dat}{A \code{Dataset} object.}
 
-\item{sample.id.var}{This is the name the sample axis will have in the heatmap.}
+\item{order.samples.by}{If passed, a character vector with the name(s) of
+variable(s) in Map. Samples will be ordered according to these
+variables (ties are broken by the following variables). By default samples
+are shown in the order of the Dataset. Cannot be combined with clustering
+of samples.}
 
-\item{col.name}{The name the x-axis will have in the heatmap.}
+\item{order.taxa.by}{How to order taxa when they are not clustered.
+\code{NULL} (default) keeps the order of the Dataset; "abundance" orders
+by decreasing total abundance, and "prevalence" by decreasing number of
+samples where the taxon is present (ties broken by abundance).}
 
-\item{value.name}{The name that will be on the legend indicating the meaning
-of the color scale.}
+\item{facet}{A faceting formula. If passed, samples will be arranged in
+panels according to \code{\link[ggplot2]{facet_grid}}. The variable
+names must be variables of Map. It cannot be combined with clustering of
+samples. When clustering only taxa, it must facet by rows only (e.g.
+\code{fraction ~ .}), so that every panel shares the taxon axis under the
+dendrogram.}
+
+\item{sample.id.var}{Name of the sample column in the plot data.}
+
+\item{col.name}{Name of the taxon column in the plot data, used as the
+x-axis name.}
+
+\item{value.name}{Name of the abundance column in the plot data. It is
+used in the legend title.}
 
 \item{trans}{Transformation to apply to the data during plotting.
-Ay continuous tranformation supported by ggplot2 can be used.
-Normally "log10" or "sqrt"}
+Any continuous transformation supported by ggplot2 can be used, e.g.
+"log1p" (default), "log10", "sqrt" or "identity". Note that "log" and
+"log10" make zero counts infinite, and they will be shown as blank tiles.}
 
 \item{guide}{Type of legend to use. This will be passed to the guide
-option of \code{\link{scale_fill_gradientn}}. Can be a string like
-"colourbar" or a function like \code{\link{guide_colourbar}}}
+option of \code{\link[ggplot2]{scale_fill_gradientn}}. Can be a string
+like "colourbar" or a function like \code{\link[ggplot2]{guide_colourbar}}.}
 
 \item{gradientn.colours}{Colour range to use in the heatmap.}
 
 \item{facet.scales}{Argument to pass to the scales option of
-\code{\link{facet_grid}}. Only used if option facet is not NULL.}
+\code{\link[ggplot2]{facet_grid}}. Only used if option facet is not NULL.}
 
-\item{cluster}{Logical. Indicates wheather to perform 2 dimensional hierarchichal
-clustering or not.}
+\item{cluster}{Which dimensions to cluster hierarchically: "none"
+(default), "both", "samples" or "taxa". \code{TRUE} and \code{FALSE} are
+accepted as "both" and "none" respectively.}
 
-\item{distfun}{Distance function to use in the hierarchichal clustering.
-Only relevant if cluster equeals TRUE.}
+\item{distfun}{Distance function to use in the hierarchical clustering.
+It must take a matrix and return a \code{dist} object of its rows, like
+\code{\link[stats]{dist}} (default, Euclidean distance). It can also be
+\code{\link{beta_diversity}}, to cluster with Bray-Curtis
+dissimilarities; it is then applied to the rows (\code{sample_dim = 1})
+automatically. Only relevant when clustering.}
 
-\item{Dat}{A \code{Dataset} object.}
+\item{hclust.method}{Agglomeration method passed to the \code{method}
+argument of \code{\link[stats]{hclust}}, e.g. "complete" (default),
+"average", "ward.D2". Only relevant when clustering.}
+
+\item{row.width}{Relative width of the sample dendrogram when clustering
+samples.}
+
+\item{col.width}{Relative height of the taxon dendrogram when clustering
+taxa.}
 }
 \value{
-If cluster is FALSE it will return a ggplot2 object that can be furhter
+If no clustering is done, a ggplot2 object that can be further
 manipulated and plotted.
 
-If cluster is TRUE it will return a list of class heatggclus that contains the heatmap
-tiles and each of the dendogram plots separately. There is print method for this class
-that will automatically generate the plot visualization
+When clustering, a single figure, combined with
+\code{\link[cowplot]{plot_grid}}, with the heatmap, the dendrogram(s) and
+the legend. It can be printed or saved with
+\code{\link[ggplot2]{ggsave}}.
 }
 \description{
-Basic heatmap function with ggplot2. I allows either to sort the samples according
-to a user defined variable, or to do a hierarchichal clustering, using uses ggdendro
-and grid to plot it
+Heatmap of the abundance table of a Dataset, with ggplot2. Samples can
+be ordered and faceted according to their metadata, taxa can be ordered by
+abundance or prevalence, and samples and/or taxa can be clustered
+hierarchically and shown with their dendrograms.
 }
 \details{
-Currently, it supports only 2d clustering, and it does not support the
-clustering or just samples or taxa.
+Taxa are shown on the x-axis and samples on the y-axis.
 
-The faceting and ordering options are only available for samples and when cluster is FALSE.
+The Dataset method does the work. The default method takes an abundance
+table (a tibble with a \code{taxon_id} column, or a matrix with taxa as
+rows and samples as columns) and an optional sample metadata table, builds
+a Dataset with \code{\link{create_dataset}} (which checks that they are
+consistent), and calls the Dataset method.
+
+The metadata (\code{Map}) is optional; it is only needed to order samples
+with \code{order.samples.by} or to use \code{facet}.
+
+By default the abundances are shown in a \code{"log1p"} scale, i.e.
+log(1 + x), so taxa with zero counts get the lowest colour of the scale.
+The legend title indicates the transformation, e.g. "Abundance (log1p)".
+Use \code{trans = "identity"} for untransformed values.
 }
 \examples{
 data(Rhizo)
 data(Rhizo.map)
 data(Rhizo.tax)
-Dat <- create_dataset(Rhizo,Rhizo.map,Rhizo.tax)
-heatgg(Tab = Dat$Tab, Map = Dat$Map, order.samples.by = "fraction")
-heatgg(Tab = Dat$Tab, Map = Dat$Map, facet = fraction ~ .,
-       order.samples.by = "accession")
-heatgg(Tab = Dat$Tab, Map = Dat$Map, facet = fraction + accession ~ .)
-heatgg(Tab = Dat$Tab, Map = Dat$Map, facet = fraction + accession ~ .,
-       gradientn.colours = c("white", "black"))
-p1 <- heatgg(Tab = Dat$Tab, Map = Dat$Map,
-             gradientn.colours = c("white","black"),cluster = TRUE)
+Dat <- create_dataset(Rhizo, Rhizo.map, Rhizo.tax)
+# Keep the most abundant taxa so the plots are readable
+Dat <- filter_dataset(Dat, min_reads_otu = 10, min_samples_otu = 5)
 
+# Samples ordered by fraction
 heatgg(Dat = Dat, order.samples.by = "fraction")
-heatgg(Dat = Dat, facet = fraction ~ ., order.samples.by = "accession")
-heatgg(Dat = Dat, facet = fraction + accession ~ .,)
-heatgg(Dat = Dat, facet = fraction + accession ~ .,
+
+# Panels by fraction, ordered by accession, taxa ordered by abundance
+heatgg(Dat = Dat, facet = fraction ~ ., order.samples.by = "accession",
+       order.taxa.by = "abundance")
+
+# Other transformation and colours
+heatgg(Dat = Dat, facet = fraction + accession ~ ., trans = "sqrt",
        gradientn.colours = c("white", "black"))
-p1 <- heatgg(Dat = Dat, gradientn.colours = c("white","black"),
-             cluster = TRUE)
+
+# Cluster both samples and taxa
+heatgg(Dat = Dat, cluster = "both")
+
+# Cluster only samples, and order taxa by prevalence
+heatgg(Dat = Dat, cluster = "samples", order.taxa.by = "prevalence")
+
+# Cluster taxa with Bray-Curtis and average linkage, with samples in
+# panels by fraction
+heatgg(Dat = Dat, cluster = "taxa", facet = fraction ~ .,
+       distfun = beta_diversity, hclust.method = "average")
+
+# The default method takes a Tab tibble (or matrix), with or without Map
+heatgg(Tab = Dat$Tab, Map = Dat$Map, order.samples.by = "fraction")
+heatgg(Tab = Dat$Tab, cluster = "taxa")
 
 }
 \references{
@@ -128,8 +175,10 @@ A lot of code and ideas was borrowed from these places:
 
 \url{https://github.com/chr1swallace/random-functions/blob/master/R/ggplot-heatmap.R}
 \url{http://stackoverflow.com/questions/6673162/reproducing-lattice-dendrogram-graph-with-ggplot2}
-\url{http://stackoverflow.com/questions/12041042/how-to-plot-just-the-legends-in-ggplot2}
+}
+\seealso{
+\code{\link{create_dataset}}, \code{\link{filter_dataset}}
 }
 \author{
-Sur from Dangl Lab
+Sur Herrera Paredes
 }

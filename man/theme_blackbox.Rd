@@ -7,14 +7,39 @@
 theme_blackbox(border.size = 3)
 }
 \arguments{
-\item{border.size}{Thickness of the margin.}
+\item{border.size}{Line width of the panel border, in ggplot2
+\code{linewidth} units.}
 }
 \value{
-A \code{theme gg} object.
+A ggplot2 theme object, to add to a plot with \code{+}.
 }
 \description{
-ggplot2 theme that places a black margin on every
-panel
+A ggplot2 theme that draws a thick black border around every panel. It
+also removes the grid lines, uses black axis text and bold axis titles,
+and draws legend keys without a background.
+}
+\details{
+It is the default theme of several AMOR plotting functions, and can be
+added to any ggplot2 plot with \code{+}. Its settings can be changed by
+adding \code{\link[ggplot2]{theme}} after it.
+}
+\examples{
+library(ggplot2)
+p <- ggplot(mtcars, aes(x = wt, y = mpg, colour = factor(cyl))) +
+  geom_point()
+
+p + theme_blackbox()
+
+# A thinner border
+p + theme_blackbox(border.size = 1)
+
+# Other settings can be changed afterwards
+p + theme_blackbox() + theme(legend.position = "bottom")
+}
+\seealso{
+\code{\link{plotgg.Dataset}}, \code{\link{plotgg.PCA}},
+\code{\link{plotgg.PCO}}, \code{\link{plotgg.site.diversity}},
+\code{\link{plotgg_rankabun}}
 }
 \author{
 Sur Herrera Paredes

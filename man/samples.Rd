@@ -10,10 +10,11 @@ samples(Dat)
 \item{Dat}{A dataset object}
 }
 \value{
-A vector of sample names
+A character vector of sample names
 }
 \description{
-Get names of samples in Dataset
+Get names of samples in Dataset, i.e. the columns of \code{Dat$Tab}
+other than \code{taxon_id}.
 }
 \seealso{
 \code{\link{create_dataset}}, \code{\link{taxa}},

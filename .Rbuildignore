@@ -1,2 +1,7 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^Rplots\.pdf$
+^.travis.yml$
+^LICENSE$
+^_pkgdown\.yml$
+^docs$

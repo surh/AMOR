@@ -2,33 +2,57 @@
 % Please edit documentation in R/find_good_samples.r
 \name{find_good_samples}
 \alias{find_good_samples}
-\alias{findGoodSamples}
-\alias{Find}
-\alias{samples}
-\alias{with}
-\alias{minumum}
-\alias{number}
-\alias{of}
-\alias{reads}
+\alias{find_good_samples.default}
+\alias{find_good_samples.Dataset}
 \title{Find good samples}
 \usage{
-find_good_samples(x, min_counts)
+find_good_samples(x, ...)
+
+\method{find_good_samples}{default}(x, min_counts = 1, ...)
+
+\method{find_good_samples}{Dataset}(x, min_counts = 1, ...)
 }
 \arguments{
-\item{x}{Abundance matrix with samples as
-columns}
+\item{x}{A Dataset object (see \code{\link{create_dataset}}), a tibble
+with a \code{taxon_id} column and one numeric column per sample, or an
+abundance matrix with samples as columns.}
 
-\item{min_counts}{Minimum count per sample to keep}
+\item{...}{Other arguments passed to the default method.}
+
+\item{min_counts}{Minimum total count per sample to keep. Samples with
+\code{colSums >= min_counts} are good. The default (1) only rejects
+samples without counts.}
 }
 \value{
-A boolean vector specifying which samples to keep
+A logical vector, named by sample when sample names are
+available, specifying which samples to keep.
 }
 \description{
-Find good samples
+Find samples with a minimum number of reads.
+}
+\details{
+A sample is "good" if its total count (sum over all taxa) is at least
+\code{min_counts}. This is a utility that only returns a logical index;
+use \code{\link{filter_dataset}} to obtain a Dataset with only the good
+samples.
 }
 \examples{
+# From a matrix
 mat <- matrix(rep(c(2,0,1),each = 10), ncol = 3)
-mat[ , find_good_samples(mat, 1)]
+find_good_samples(mat, min_counts = 10)
+mat[ , find_good_samples(mat, min_counts = 10)]
+
+# From a Tab tibble or a Dataset
+data(Rhizo)
+data(Rhizo.map)
+Dat <- create_dataset(Rhizo, Rhizo.map)
+good <- find_good_samples(Dat, min_counts = 400)
+sum(good)
+identical(good, find_good_samples(Rhizo, min_counts = 400))
+names(good)[!good]
+}
+\seealso{
+\code{\link{find_measurable_taxa}}, \code{\link{filter_dataset}}
 }
 \author{
 Sur Herrera Paredes

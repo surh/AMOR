@@ -6,49 +6,78 @@
 \alias{PCO.Dataset}
 \title{Principal Coordinates Analysis}
 \usage{
-PCO(x, dim, distfun)
+PCO(x, ...)
 
-\method{PCO}{default}(x, dim = 3)
+\method{PCO}{default}(x, dim = 3, distfun = dist, ...)
 
-\method{PCO}{Dataset}(x, dim = 3, distfun = dist)
+\method{PCO}{Dataset}(x, dim = 3, distfun = dist, ...)
 }
 \arguments{
-\item{x}{Distance matrix, must be a \code{dist} object, or a \code{Dataset}
-object. See \code{\link{create_dataset}} for more information.}
+\item{x}{A Dataset object, a Tab tibble, a numeric matrix with samples as
+columns and taxa as rows, or a \code{dist} object.}
 
-\item{dim}{Number of dimensions to return.}
+\item{...}{Other arguments passed to the default method.}
 
-\item{distfun}{Function that calculates distance matrix for abundance
-table in \code{Dataset} object.}
+\item{dim}{Number of dimensions to return. Must be smaller than the
+number of samples.}
+
+\item{distfun}{Function that calculates the distances between samples.
+It must take a matrix and return a \code{dist} object of its rows, like
+\code{\link[stats]{dist}} (default, Euclidean distance). It can also be
+\code{\link{beta_diversity}} to use Bray-Curtis dissimilarities; it is then
+applied to the samples automatically.}
 }
 \value{
-A PCO object as defined by the \code{\link{pco}} function.
+A \code{PCO} object: the list returned by
+\code{\link[stats]{cmdscale}} (with \code{eig = TRUE}), whose
+\code{points} matrix has samples as rows and columns \code{PCo1},
+\code{PCo2}, ..., plus elements \code{Map} and \code{Tax} with the sample
+metadata and taxonomy of the Dataset (or \code{NULL}). There are
+\code{print}, \code{summary} and \code{\link{plotgg.PCO}} methods for it.
 }
 \description{
-Function that performs Principal Coordinates Analysis on abundance matrix.
+Performs Principal Coordinates Analysis (PCoA, classical multidimensional
+scaling) of the samples in an abundance table, or of a distance matrix.
 }
 \details{
-This is the same as function \code{\link{pco}} from the labdsv,
-but it includes a \code{Dataset} method.
+The input can be:
+\itemize{
+\item A Dataset object (see \code{\link{create_dataset}}).
+\item A tibble with a \code{taxon_id} column and one numeric column per
+sample (the \code{Tab} element of a Dataset), or a numeric matrix with
+taxa as rows and samples as columns.
+\item A \code{dist} object with the distances between samples; then
+\code{distfun} is not used.
+}
+For abundance tables, the distances between samples are calculated with
+\code{distfun}. The ordination is computed with
+\code{\link[stats]{cmdscale}}. It is equivalent to \code{pco} from the
+\pkg{labdsv} package, which is not required.
 }
 \examples{
 data(Rhizo)
 data(Rhizo.map)
-Dat <- create_dataset(Rhizo,Rhizo.map)
+Dat <- create_dataset(Rhizo, Rhizo.map)
 
-# distfun <- function(x) vegan::vegdist(x,method="bray") #requires vegan package
-distfun <- dist
-
-Dat.pco <- PCO(Dat,dim=2,distfun=distfun)
+# Euclidean distances
+Dat.pco <- PCO(Dat, dim = 2)
+Dat.pco
 summary(Dat.pco)
-plotgg(Dat.pco)
-plotgg(Dat.pco,shape="fraction",point_size=3)
-plotgg(Dat.pco,shape="fraction",col="accession",point_size=4)
+plotgg(Dat.pco, shape = "fraction", col = "accession", point_size = 4)
+
+# Bray-Curtis dissimilarities
+Dat.bc <- PCO(Dat, distfun = beta_diversity)
+plotgg(Dat.bc, col = "fraction", point_size = 3)
+
+# From a Tab tibble, or from a distance matrix (no metadata attached)
+PCO(Rhizo, distfun = beta_diversity)
+PCO(beta_diversity(Dat))
 }
 \seealso{
-\code{\link{create_dataset}}, \code{\link{pca}}, \code{\link{PCA}},
-\code{\link{pco}}, \code{\link{dsvdis}}
+\code{\link{plotgg.PCO}}, \code{\link{PCA}},
+\code{\link{beta_diversity}}, \code{\link{create_dataset}},
+\code{\link[stats]{cmdscale}}
 }
 \author{
-Sur from Dangl Lab.
+Sur Herrera Paredes
 }

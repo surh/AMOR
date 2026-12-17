@@ -2,3 +2,15 @@
 2. Create plugin for edgeR
 3. Create pluging form lme4, modelling OTUs and ordination axes.
 4. Create an internal process RDP taxonomy string function.
+5. Consider bringing back `matrix_glm`, `matrix_glmNB` and `bootstrap_glm`
+(removed in 0.3-0), ported to tibble-based Datasets. Last version:
+https://github.com/surh/AMOR/tree/8b17ae14b0341bbd15b5f8e7ed2c44b2ab3d0864/R
+6. Fix legend in heatgg, if log1p specify abundace + 1
+7. Give transformation options to user in heatgg,
+update legend as needed
+8. Create a pivot_long version of the dataset
+9. Create a resampled dataset object either via rarefaction,
+bootstrap or other. Might be useful
+10. read_dataset/write_dataset: read native QIIME 2 artifacts (.qza) and
+BIOM files (HDF5 BIOM 2.x needs rhdf5; JSON BIOM 1.0 needs jsonlite), and
+write DADA2 tables.

@@ -2,30 +2,64 @@
 % Please edit documentation in R/beta_diversity.r
 \name{beta_diversity}
 \alias{beta_diversity}
+\alias{beta_diversity.default}
+\alias{beta_diversity.Dataset}
 \title{Beta diversity}
 \usage{
-beta_diversity(X, method = "Bray-Curtis", sample_dim = 2)
+beta_diversity(X, ...)
+
+\method{beta_diversity}{default}(X, method = "Bray-Curtis", sample_dim = 2, ...)
+
+\method{beta_diversity}{Dataset}(X, method = "Bray-Curtis", ...)
 }
 \arguments{
-\item{X}{Matrix with of abundances}
+\item{X}{A Dataset object, a tibble with a \code{taxon_id} column and one
+numeric column per sample, or a numeric matrix of abundances.}
+
+\item{...}{Other arguments passed to the default method.}
 
 \item{method}{Distance method to be used. One of: "Bray-Curtis"}
 
 \item{sample_dim}{Dimension that contains samples, 1 for rows
-and 2 for columns. The other dimension should contain the taxa}
+and 2 for columns. The other dimension should contain the taxa.
+Ignored for Dataset objects.}
 }
 \value{
-A \code{dist} object
+A \code{dist} object, labelled with the sample names.
 }
 \description{
-Calculate beta diversity from abundance matrix
+Calculate beta diversity (pairwise dissimilarities between samples)
+from an abundance table.
+}
+\details{
+The abundances can be given as:
+\itemize{
+\item A \code{Dataset} object (see \code{\link{create_dataset}}). The
+dissimilarities are calculated between the samples in \code{X$Tab}.
+\item A tibble (or data.frame) in the format of the \code{Tab} element
+of a Dataset: a \code{taxon_id} column and one numeric column per sample.
+Samples must be columns, so \code{sample_dim} must be 2.
+\item A numeric matrix (or an object coercible into one), with samples
+in the dimension indicated by \code{sample_dim}.
+}
 }
 \examples{
-mat <- matrix(1:10,ncol = 2)
+# From a matrix, samples are columns
+mat <- matrix(1:10, ncol = 2)
 beta_diversity(mat)
+
+# From a Dataset
+data(Rhizo)
+data(Rhizo.map)
+Dat <- create_dataset(Rhizo, Rhizo.map)
+d <- beta_diversity(Dat)
+as.matrix(d)[1:5, 1:5]
+
+# From a Tab tibble directly. Same result
+all.equal(d, beta_diversity(Rhizo))
 }
 \seealso{
-\link{dist}
+\link{dist}, \code{\link{create_dataset}}
 }
 \author{
 Sur Herrera Paredes

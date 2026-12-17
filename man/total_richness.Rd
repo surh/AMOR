@@ -2,23 +2,49 @@
 % Please edit documentation in R/total_richness.r
 \name{total_richness}
 \alias{total_richness}
-\title{Calculate richness of an abundance table.}
+\title{Total richness of an abundance table}
 \usage{
 total_richness(Tab)
 }
 \arguments{
-\item{Tab}{A numeric matrix with columns as samples and rows as taxa.}
+\item{Tab}{Abundances: a numeric matrix with taxa as rows and samples as
+columns, a Tab tibble (with a \code{taxon_id} column), a Dataset, or a
+numeric vector with the abundances of one sample.}
 }
 \value{
-A number representing the total richness.
+The number of taxa with abundance greater than zero in at least
+one sample.
 }
 \description{
-Given a numeric matri representign an abundance
-table, it calculates the total richness (ie
-species number) in it.
+Calculates the total richness (number of taxa) of a group of samples,
+i.e. the number of taxa with counts in at least one of them.
+}
+\details{
+This is the default diversity function (\code{divfun}) of
+\code{\link{site_diversity}} and \code{\link{compare_site_diversity}}.
+A \code{divfun} must take a numeric matrix with taxa as rows and samples
+as columns, and return a single number; see the examples for another
+one.
+}
+\examples{
+data(Rhizo)
+data(Rhizo.map)
+Dat <- create_dataset(Rhizo, Rhizo.map)
+
+# Taxa observed in the whole Dataset and in one sample
+total_richness(Dat)
+total_richness(Dat$Tab$D1)
+
+# Another diversity function: Shannon diversity of the pooled samples
+shannon <- function(x){
+  p <- rowSums(x) / sum(x)
+  p <- p[p > 0]
+  -sum(p * log(p))
+}
+shannon(as.matrix(Dat$Tab[, samples(Dat)]))
 }
 \seealso{
-\link{site_diversity}, \link{compare_site_diversity}
+\code{\link{site_diversity}}, \code{\link{compare_site_diversity}}
 }
 \author{
 Sur Herrera Paredes
