@@ -7,6 +7,8 @@
 \alias{findGoodSamples}
 \alias{phylogram}
 \alias{plotgg_rankabun2}
+\alias{plotgg_taxon}
+\alias{plotgg_var}
 \title{Deprecated functions in AMOR}
 \usage{
 measurable_taxa(
@@ -36,6 +38,19 @@ findGoodSamples(...)
 phylogram(...)
 
 plotgg_rankabun2(..., sample.id.name = NULL)
+
+plotgg_taxon(
+  Tab,
+  Map = NULL,
+  taxon,
+  x,
+  col = NULL,
+  var.name = "Abundance",
+  theme = theme_blackbox(),
+  Dat
+)
+
+plotgg_var(Map, var.name, x, col = NULL, theme = theme_blackbox(), Dat)
 }
 \arguments{
 \item{x, Tab, Dat}{The abundance data: a Dataset, a Tab tibble or a
@@ -54,6 +69,18 @@ apply \code{\link{clean}} to the result.}
 \item{...}{Arguments passed to the replacement function.}
 
 \item{sample.id.name}{Ignored.}
+
+\item{Map}{For \code{plotgg_taxon}, the sample metadata of \code{Tab}.
+For \code{plotgg_var}, a metadata table (or a Dataset) with the variable
+to plot.}
+
+\item{taxon, col, theme}{See \code{\link{plotgg.Dataset}}.}
+
+\item{var.name}{For \code{plotgg_taxon}, the y-axis label. For
+\code{plotgg_var}, the variable to plot.}
+
+\item{x}{Map variable for the x-axis (\code{x_var} in
+\code{\link{plotgg.Dataset}}).}
 }
 \description{
 These functions still work but will be removed in a future version.
@@ -76,6 +103,13 @@ arguments are passed to \code{taxogram}, which has the same arguments as
 \code{\link{plotgg_rankabun}}. It calls \code{plotgg_rankabun} with
 \code{poisson_ci = TRUE}, passing all other arguments. Its
 \code{sample.id.name} argument is ignored.}
+\item{\code{plotgg_taxon}}{Use \code{\link{plotgg.Dataset}}, i.e.
+\code{plotgg(Dat, taxon = , x_var = , col = )}. The old \code{x}
+argument is passed as \code{x_var}, and \code{var.name} as the y-axis
+label.}
+\item{\code{plotgg_var}}{Use \code{\link{plotgg.Dataset}}, i.e.
+\code{plotgg(Dat, variable = , x_var = , col = )}. It also still
+accepts a metadata table (\code{Map}) alone.}
 }
 }
 \examples{
@@ -100,4 +134,10 @@ p.old <- suppressWarnings(plotgg_rankabun2(Dat, groupby = "fraction",
 # New
 p.new <- plotgg_rankabun(Dat, groupby = "fraction", sortby = "E",
                          poisson_ci = TRUE)
+
+# Old
+p.old <- suppressWarnings(plotgg_taxon(Dat, taxon = "OTU_14834",
+                                       x = "fraction"))
+# New
+p.new <- plotgg(Dat, taxon = "OTU_14834", x_var = "fraction")
 }

@@ -19,6 +19,13 @@
 #' \code{\link{plotgg_rankabun}}. It calls \code{plotgg_rankabun} with
 #' \code{poisson_ci = TRUE}, passing all other arguments. Its
 #' \code{sample.id.name} argument is ignored.}
+#' \item{\code{plotgg_taxon}}{Use \code{\link{plotgg.Dataset}}, i.e.
+#' \code{plotgg(Dat, taxon = , x_var = , col = )}. The old \code{x}
+#' argument is passed as \code{x_var}, and \code{var.name} as the y-axis
+#' label.}
+#' \item{\code{plotgg_var}}{Use \code{\link{plotgg.Dataset}}, i.e.
+#' \code{plotgg(Dat, variable = , x_var = , col = )}. It also still
+#' accepts a metadata table (\code{Map}) alone.}
 #' }
 #'
 #' @param x,Tab,Dat The abundance data: a Dataset, a Tab tibble or a
@@ -31,10 +38,18 @@
 #' @param clean Logical. For Datasets with \code{table = TRUE}, whether to
 #' apply \code{\link{clean}} to the result.
 #' @param sample.id.name Ignored.
+#' @param Map For \code{plotgg_taxon}, the sample metadata of \code{Tab}.
+#' For \code{plotgg_var}, a metadata table (or a Dataset) with the variable
+#' to plot.
+#' @param taxon,col,theme See \code{\link{plotgg.Dataset}}.
+#' @param x Map variable for the x-axis (\code{x_var} in
+#' \code{\link{plotgg.Dataset}}).
+#' @param var.name For \code{plotgg_taxon}, the y-axis label. For
+#' \code{plotgg_var}, the variable to plot.
 #' @param ... Arguments passed to the replacement function.
 #'
 #' @name AMOR-deprecated
-#' @aliases measurable_taxa findGoodOTUs findGoodSamples phylogram plotgg_rankabun2
+#' @aliases measurable_taxa findGoodOTUs findGoodSamples phylogram plotgg_rankabun2 plotgg_taxon plotgg_var
 #'
 #' @examples
 #' data(Rhizo)
@@ -58,6 +73,12 @@
 #' # New
 #' p.new <- plotgg_rankabun(Dat, groupby = "fraction", sortby = "E",
 #'                          poisson_ci = TRUE)
+#'
+#' # Old
+#' p.old <- suppressWarnings(plotgg_taxon(Dat, taxon = "OTU_14834",
+#'                                        x = "fraction"))
+#' # New
+#' p.new <- plotgg(Dat, taxon = "OTU_14834", x_var = "fraction")
 NULL
 
 #' @rdname AMOR-deprecated
@@ -120,6 +141,43 @@ plotgg_rankabun2 <- function(..., sample.id.name = NULL){
                           "'plotgg_rankabun(..., poisson_ci = TRUE)'",
                           "instead."))
   plotgg_rankabun(..., poisson_ci = TRUE)
+}
+
+#' @rdname AMOR-deprecated
+#' @export
+plotgg_taxon <- function(Tab, Map = NULL, taxon, x, col = NULL,
+                         var.name = "Abundance", theme = theme_blackbox(),
+                         Dat){
+  .Deprecated("plotgg", package = "AMOR",
+              msg = paste("'plotgg_taxon' is deprecated and will be removed",
+                          "in a future version. Use 'plotgg(Dat, taxon = ,",
+                          "x_var = )' instead."))
+  if(!missing(Dat)){
+    Tab <- Dat
+  }
+  plotgg(Tab, Map = Map, taxon = taxon, x_var = x, col = col,
+         ylab = var.name, theme = theme)
+}
+
+#' @rdname AMOR-deprecated
+#' @export
+plotgg_var <- function(Map, var.name, x, col = NULL,
+                       theme = theme_blackbox(), Dat){
+  .Deprecated("plotgg", package = "AMOR",
+              msg = paste("'plotgg_var' is deprecated and will be removed",
+                          "in a future version. Use 'plotgg(Dat, variable",
+                          "= , x_var = )' instead."))
+  if(!missing(Dat)){
+    Map <- Dat
+  }
+  if(inherits(Map, "Dataset")){
+    return(plotgg(Map, variable = var.name, x_var = x, col = col,
+                  theme = theme))
+  }
+  if(!is.data.frame(Map)){
+    stop("ERROR: Map must be a Dataset or a data.frame.", call. = FALSE)
+  }
+  .plotgg_values(Map, y = var.name, x_var = x, col = col, theme = theme)
 }
 
 # Old behaviour of measurable_taxa, implemented with the new functions

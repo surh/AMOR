@@ -150,8 +150,9 @@ rownames(mat) <- Rhizo$taxon_id
 plotgg_rankabun(mat)
 
 # The result is a ggplot2 object that can be modified, e.g. a log scale
+# (log1p keeps zero abundances)
 plotgg_rankabun(Dat, groupby = "fraction", poisson_ci = TRUE) +
-  ggplot2::scale_y_log10()
+  ggplot2::scale_y_continuous(transform = "log1p")
 }
 \seealso{
 \code{\link{taxogram}}, \code{\link{collapse_matrix}},

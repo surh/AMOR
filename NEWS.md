@@ -4,8 +4,9 @@ ID columns instead of row names. Only `create_dataset` and its accessors,
 `beta_diversity`, `clean`, `collapse_matrix`, `get_tax_level`,
 `collapse_by_taxonomy`, `find_good_samples`, `find_measurable_taxa`,
 `filter_dataset`, `heatgg`, `normalize`, `PCA`, `PCO`, the `plotgg`
-methods for them, `taxogram` (formerly `phylogram`) and `plotgg_rankabun`
-have been updated so far.
+methods for them, `taxogram` (formerly `phylogram`), `plotgg_rankabun` and
+`plotgg.Dataset` (formerly `plotgg_taxon` and `plotgg_var`) have been updated
+so far.
 
 1. `create_dataset` now stores `Tab`, `Map` and `Tax` as tibbles. `Tab` and
 `Tax` require a `taxon_id` column, and `Map` a `sample_id` column. IDs are
@@ -156,7 +157,28 @@ Might break backwards compatibility.
 `tidyr::pivot_longer` and `.data` instead of `reshape2::melt` and
 `aes_string`. Hardcoded column names in the old `plotgg_rankabun2`, which
 made it fail unless `groupby = "fraction"`, are gone.
-39. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+39. New `plotgg` method for Datasets, `plotgg.Dataset`, which merges
+`plotgg_taxon` and `plotgg_var`: `plotgg(Dat, taxon = )` plots the abundances
+of a taxon and `plotgg(Dat, variable = )` a numeric Map variable. The
+x-axis variable is now called `x_var` (the generic's `x` is the object), and
+the y-axis label is the taxon ID or variable name by default (`ylab` changes
+it). A new `plotgg.default` method takes an abundance table (tibble or
+matrix) plus its required `Map`, and builds a Dataset with `create_dataset`.
+Abundances are matched to the metadata by `sample_id`.
+40. `plotgg_taxon` and `plotgg_var` still work, passing their arguments to
+`plotgg`, but emit a deprecation warning and will be removed in a future
+version (see `?"AMOR-deprecated"`). `plotgg_var` still accepts a metadata
+table alone. `plotgg_taxon` keeps its old "Abundance" y-axis label.
+41. The new `plotgg.Dataset` can draw violins (`geom = "violin"`) instead of
+boxplots, and the points are optional (`points = FALSE`). Their position and
+look can be changed with `jitter.width`, `dodge.width`, `point.size` and
+`point.shape`, which default to the old values. `x_var` can be left out to
+show all samples in one group. Without `col`, it no longer shows a spurious
+"black" fill legend. It uses `.data` and `linewidth` instead of
+`aes_string` and `size`.
+42. The `plotgg` help page lists the new Dataset method, and the
+`create_dataset` help has plotting examples.
+43. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2

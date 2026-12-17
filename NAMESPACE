@@ -22,15 +22,13 @@ S3method(get_tax_level,Dataset)
 S3method(get_tax_level,default)
 S3method(heatgg,Dataset)
 S3method(heatgg,default)
+S3method(plotgg,Dataset)
 S3method(plotgg,PCA)
 S3method(plotgg,PCO)
+S3method(plotgg,default)
 S3method(plotgg,site.diversity)
 S3method(plotgg_rankabun,Dataset)
 S3method(plotgg_rankabun,default)
-S3method(plotgg_taxon,Dataset)
-S3method(plotgg_taxon,default)
-S3method(plotgg_var,Dataset)
-S3method(plotgg_var,default)
 S3method(pool_samples,Dataset)
 S3method(pool_samples,default)
 S3method(print,Dataset)
@@ -94,16 +92,20 @@ importFrom(ggplot2,
   element_rect,
   element_text,
   facet_grid,
+  geom_boxplot,
   geom_col,
   geom_line,
   geom_point,
   geom_ribbon,
   geom_segment,
   geom_tile,
+  geom_violin,
   ggplot,
   guide_legend,
   guides,
   labs,
+  position_dodge,
+  position_jitterdodge,
   scale_fill_gradientn,
   scale_x_continuous,
   scale_x_discrete,

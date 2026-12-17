@@ -118,10 +118,15 @@ Dat3$Map
 samples(Dat3)
 taxa(Dat3)
 variables(Dat3)
+
+# Plot one taxon (or a numeric Map variable) per group of samples
+plotgg(Dat3, taxon = "OTU1", x_var = "treatment")
+plotgg(Dat, taxon = "OTU_14834", x_var = "fraction", col = "accession")
 }
 \seealso{
 \code{\link{samples}}, \code{\link{taxa}},
-\code{\link{variables}}, \code{\link{Rhizo}}
+\code{\link{variables}}, \code{\link{Rhizo}};
+\code{\link{plotgg.Dataset}} to plot a taxon or variable of a Dataset
 }
 \author{
 Sur Herrera Paredes

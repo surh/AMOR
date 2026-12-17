@@ -248,11 +248,9 @@ deprecated (see <code><a href="AMOR-deprecated.html">AMOR-deprecated</a></code>)
 <span class="r-plt img"><img src="plotgg_rankabun-8.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The result is a ggplot2 object that can be modified, e.g. a log scale</span></span></span>
+<span class="r-in"><span><span class="co"># (log1p keeps zero abundances)</span></span></span>
 <span class="r-in"><span><span class="fu">plotgg_rankabun</span><span class="op">(</span><span class="va">Dat</span>, groupby <span class="op">=</span> <span class="st">"fraction"</span>, poisson_ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_log10</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #00BB00;">log-10</span> transformation introduced infinite values.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #00BB00;">log-10</span> transformation introduced infinite values.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #00BB00;">log-10</span> transformation introduced infinite values.</span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span>transform <span class="op">=</span> <span class="st">"log1p"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plotgg_rankabun-9.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>

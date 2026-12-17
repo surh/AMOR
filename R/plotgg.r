@@ -6,6 +6,11 @@
 #'
 #' @section Methods:
 #' \describe{
+#' \item{\code{\link{plotgg.Dataset}}}{One value per sample, the abundance
+#' of a taxon or a numeric metadata variable, as a box or violin plot with
+#' points, grouped and coloured by metadata. For Dataset objects from
+#' \code{\link{create_dataset}}; an abundance table plus its metadata are
+#' also accepted (default method).}
 #' \item{\code{\link{plotgg.PCA}}}{Samples (and optionally taxa loadings,
 #' as a biplot) in two components of a principal component analysis, as
 #' returned by \code{\link{PCA}}.}
@@ -23,7 +28,7 @@
 #'
 #' @author Sur Herrera Paredes
 #'
-#' @seealso \code{\link{plotgg.PCA}}, \code{\link{plotgg.PCO}},
+#' @seealso \code{\link{plotgg.Dataset}}, \code{\link{plotgg.PCA}}, \code{\link{plotgg.PCO}},
 #' \code{\link{plotgg.site.diversity}}, \code{\link{heatgg}}
 #' @importFrom ggplot2 geom_point xlab ylab element_rect
 #' @export
@@ -32,6 +37,7 @@
 #' data(Rhizo)
 #' data(Rhizo.map)
 #' Dat <- create_dataset(Rhizo, Rhizo.map)
+#' plotgg(Dat, taxon = "OTU_14834", x_var = "fraction")
 #' plotgg(PCA(Dat), col = "fraction")
 #' plotgg(PCO(Dat, distfun = beta_diversity), col = "fraction")
 plotgg <- function(x, ...) UseMethod("plotgg")

@@ -26,8 +26,7 @@ reference:
       - plotgg
       - plotgg.site.diversity
       - plotgg_rankabun
-      - plotgg_taxon
-      - plotgg_var
+      - plotgg.Dataset
       - theme_blackbox
   - title: "Analysis"
     desc: "Functions for statistical analysis."
