@@ -23,6 +23,9 @@
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav"><li>
+  <a href="../articles/AMOR.html">Get started</a>
+</li>
+<li>
   <a href="../reference/index.html">Reference</a>
 </li>
 <li>
@@ -144,6 +147,9 @@
 <code>subset.Dataset</code> now calls <code>subset_dataset</code>, so <code>subset(Dat, ...)</code> works with tibble-based Datasets and can also select taxa. Its second argument is now called <code>samples</code> (<code>subset =</code> is still accepted), and it accepts <code>...</code>.</li>
 <li>
 <code>remove_samples</code> and <code>remove_taxons</code> still work, but emit a deprecation warning and will be removed in a future version; use <code>subset_dataset</code> with an inverted condition (see <code><a href="../reference/AMOR-deprecated.html">?"AMOR-deprecated"</a></code>).</li>
+<li>New “Getting started with AMOR” vignette (<code><a href="../articles/AMOR.html">vignette("AMOR")</a></code>), a short first analysis of the example data: creating and filtering a Dataset, PCoA, taxogram, heatmap, alpha diversity, site diversity and plots of individual taxa. It is also the “Get started” page of the website (<a href="https://surh.github.io/AMOR" class="uri">https://surh.github.io/AMOR</a>).</li>
+<li>
+<code>taxogram</code> no longer leaves empty space in the legend when there are fewer taxa than <code>nrow.legend</code>; with ggplot2 4 the legend could be cut off.</li>
 <li>Fixed matrix checking in <code>collapse_by_taxonomy</code>, <code>pool_samples</code>, and <code>rarefaction</code> (Issue <a href="https://github.com/surh/AMOR/issues/32" class="external-link uri">https://github.com/surh/AMOR/issues/32</a>).</li>
 </ol></div>
     <div class="section level2">

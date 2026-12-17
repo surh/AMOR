@@ -252,7 +252,8 @@ an inverted condition (see `?"AMOR-deprecated"`).
 55. New "Getting started with AMOR" vignette (`vignette("AMOR")`), a short
 first analysis of the example data: creating and filtering a Dataset, PCoA,
 taxogram, heatmap, alpha diversity, site diversity and plots of individual
-taxa.
+taxa. It is also the "Get started" page of the website
+(https://surh.github.io/AMOR).
 56. `taxogram` no longer leaves empty space in the legend when there are
 fewer taxa than `nrow.legend`; with ggplot2 4 the legend could be cut off.
 57. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
