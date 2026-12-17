@@ -1,6 +1,7 @@
 # Abundance Matrix Operations in R
 
-[![DOI](https://zenodo.org/badge/10928/surh/AMOR.svg)](https://zenodo.org/badge/latestdoi/10928/surh/AMOR) [![Build Status](https://travis-ci.org/surh/AMOR.svg?branch=master)](https://travis-ci.org/surh/AMOR)
+
+[![DOI](https://zenodo.org/badge/github/30568340.svg)](https://doi.org/10.5281/zenodo.593386) [![Build Status](https://travis-ci.org/surh/AMOR.svg?branch=master)](https://travis-ci.org/surh/AMOR)
 
 Visit the [package's website](https://surh.github.io/AMOR/).
 

@@ -1,3 +1,6 @@
+# AMOR 0.3-1 (dev)
+1. Updating zenodo badge
+
 # AMOR 0.3-0
 **Breaking change:** Dataset objects are now built from tibbles with explicit
 ID columns instead of row names. Only `create_dataset` and its accessors,
