@@ -203,7 +203,8 @@ taxogram.Dataset <- function(Dat, level = NULL, Group = NULL, sepchar = ";",
                         fill = .data[[variable.name]])) +
     geom_col(position = "fill", width = 1) +
     labs(x = colname, y = value.name, fill = variable.name) +
-    guides(fill = guide_legend(nrow = nrow.legend)) +
+    guides(fill = guide_legend(nrow = min(nrow.legend,
+                                          length(taxon_order)))) +
     theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
 
   if(!is.null(facet)){

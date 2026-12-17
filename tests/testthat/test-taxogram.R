@@ -138,3 +138,16 @@ test_that("phylogram still works with a deprecation warning", {
                  "taxogram")
   expect_identical(p$data, taxogram(Tab = tab, Map = map)$data)
 })
+
+test_that("legend does not keep space for more rows than taxa", {
+  legend_height <- function(p){
+    gt <- ggplot2::ggplotGrob(p)
+    box <- gt$grobs[[which(gt$layout$name == "guide-box-right")]]
+    grid::convertHeight(sum(box$heights), "cm", valueOnly = TRUE)
+  }
+  # 4 taxa: the default nrow.legend = 20 gives the same legend as 4 rows
+  expect_equal(legend_height(taxogram(Dat)),
+               legend_height(taxogram(Dat, nrow.legend = 4)))
+  expect_lt(legend_height(taxogram(Dat, nrow.legend = 2)),
+            legend_height(taxogram(Dat)))
+})

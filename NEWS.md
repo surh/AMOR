@@ -249,7 +249,13 @@ now called `samples` (`subset =` is still accepted), and it accepts `...`.
 54. `remove_samples` and `remove_taxons` still work, but emit a deprecation
 warning and will be removed in a future version; use `subset_dataset` with
 an inverted condition (see `?"AMOR-deprecated"`).
-55. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+55. New "Getting started with AMOR" vignette (`vignette("AMOR")`), a short
+first analysis of the example data: creating and filtering a Dataset, PCoA,
+taxogram, heatmap, alpha diversity, site diversity and plots of individual
+taxa.
+56. `taxogram` no longer leaves empty space in the legend when there are
+fewer taxa than `nrow.legend`; with ggplot2 4 the legend could be cut off.
+57. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2

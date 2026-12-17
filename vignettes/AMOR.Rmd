@@ -1,0 +1,222 @@
+---
+title: "Getting started with AMOR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with AMOR}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7,
+                      fig.height = 4.5, dpi = 96)
+# Use cairo for PNG figures when available (it supports transparency)
+if(capabilities("cairo")) options(bitmapType = "cairo")
+```
+
+AMOR (Abundance Matrix Operations in R) helps you explore microbial
+community data: tables of counts of taxa (e.g. OTUs or ASVs) in samples,
+together with information about the samples and the taxa. This vignette
+walks through a typical first analysis with the example data that comes with
+the package.
+
+```{r setup, message = FALSE}
+library(AMOR)
+```
+
+## The example data
+
+AMOR includes data from a study of the bacteria that live in the soil
+and in and around the roots of *Arabidopsis thaliana*. There are three
+tables:
+
+- `Rhizo`: the abundance table. One row per OTU, with its ID in the
+  `taxon_id` column, and one column of counts per sample.
+- `Rhizo.map`: the sample metadata. One row per sample, with its ID in the
+  `sample_id` column. `fraction` says where the sample was taken (`Soil`,
+  `R` for rhizosphere, the soil around the roots, and `E` for endophytic
+  compartment, the inside of the roots), and `accession` is the plant
+  genotype (`Col` or `Ler`; soil samples are `Soil`).
+- `Rhizo.tax`: the taxonomy. One row per OTU, with its ID in `taxon_id` and
+  its taxonomic classification in `Taxonomy`.
+
+```{r}
+data(Rhizo)
+data(Rhizo.map)
+data(Rhizo.tax)
+
+Rhizo[1:3, 1:6]
+Rhizo.map
+Rhizo.tax
+```
+
+## Creating a Dataset
+
+Most AMOR functions work on a Dataset object, which keeps the three tables
+together. `create_dataset()` checks that they match (same samples and taxa)
+and puts their rows in the same order.
+
+```{r}
+Dat <- create_dataset(Tab = Rhizo, Map = Rhizo.map, Tax = Rhizo.tax)
+Dat
+```
+
+The tables are available as `Dat$Tab`, `Dat$Map` and `Dat$Tax`, and
+`samples()`, `taxa()` and `variables()` give the IDs and the metadata
+variables.
+
+```{r}
+table(Dat$Map$fraction, Dat$Map$accession)
+```
+
+## Filtering
+
+Samples with few reads and taxa that are rarely observed add noise.
+`filter_dataset()` removes the samples with fewer than `min_counts` reads,
+and then the taxa that do not have at least `min_reads_otu` reads in at least
+`min_samples_otu` samples. The best thresholds depend on your data; this
+example dataset is small, so we use low values.
+
+```{r}
+Dat <- filter_dataset(Dat, min_counts = 200, min_reads_otu = 10,
+                      min_samples_otu = 3, verbose = TRUE)
+Dat
+```
+
+To select samples or taxa by their metadata or taxonomy instead, see
+`subset_dataset()`.
+
+Samples have different numbers of reads, so to compare them we often use
+relative abundances. `normalize()` divides the counts of each sample by its
+total:
+
+```{r}
+Dat.rel <- normalize(Dat)
+```
+
+## Ordination: are the communities of each fraction different?
+
+A principal coordinates analysis (PCoA) places samples so that similar
+communities are close to each other. We use Bray-Curtis dissimilarities
+between the relative abundances, and colour the samples by fraction and
+shape them by genotype. `plotgg()` plots many AMOR objects.
+
+```{r}
+Dat.pco <- PCO(Dat.rel, distfun = beta_diversity)
+Dat.pco
+plotgg(Dat.pco, col = "fraction", shape = "accession")
+```
+
+The three fractions form separate groups, while the two genotypes overlap.
+
+## Taxonomic composition
+
+`taxogram()` shows the relative abundance of each taxon in each sample as
+stacked bars. With `level = 4` taxa are first grouped at the 4th level of
+the taxonomy strings, which is the phylum in this data, and `ntaxa = 6`
+keeps the six most abundant phyla and groups the rest as "other". The
+`facet` formula splits samples by fraction and genotype.
+
+AMOR plots are ggplot2 objects, so you can change them with the usual
+ggplot2 functions. Here we keep only the phylum name in the legend (the text
+after `p__`):
+
+```{r, fig.width = 9}
+taxogram(Dat, level = 4, ntaxa = 6, facet = ~ fraction + accession) +
+  ggplot2::scale_fill_discrete(labels = function(x) sub(".*p__", "", x))
+```
+
+Proteobacteria dominate the soil and rhizosphere samples, while
+Actinobacteria are much more abundant inside the roots.
+
+## Heatmap
+
+`heatgg()` shows the abundance of every taxon in every sample, in a log
+scale by default. With `cluster = "samples"`, samples with similar
+communities are placed next to each other, following the dendrogram on the
+right.
+
+```{r, fig.height = 7}
+heatgg(Dat, cluster = "samples")
+```
+
+## Alpha diversity
+
+Alpha diversity summarizes the diversity within each sample. AMOR does not
+include a function for the Shannon index, but it is easy to write one and
+apply it to every sample (here on the filtered taxa):
+
+```{r}
+shannon <- function(x){
+  p <- x / sum(x)
+  p <- p[p > 0]
+  -sum(p * log(p))
+}
+counts <- as.matrix(Dat$Tab[, samples(Dat)])
+Dat$Map$Shannon <- apply(counts, 2, shannon)
+```
+
+Then `plotgg()` with a `variable` of the metadata makes a box plot with
+one point per sample:
+
+```{r}
+plotgg(Dat, variable = "Shannon", x_var = "fraction", col = "accession")
+```
+
+Another view of diversity is how many taxa we find as we add more samples
+(sites). `compare_site_diversity()` adds samples in random order, many
+times, and averages the number of taxa found for each number of samples.
+Set a seed to make the result reproducible.
+
+```{r}
+set.seed(76)
+sitediv <- compare_site_diversity(Dat, factor = "fraction", nperm = 20)
+plotgg(sitediv)
+```
+
+The ribbons show where the number of taxa varies across random orders (95%
+by default; change it with `p`).
+
+## Exploring individual taxa
+
+Finally, we look at the most abundant OTU of the soil and the most abundant
+OTU of the endophytic compartment, using relative abundances. First we find
+them by averaging the relative abundance of each OTU over the samples of
+each fraction:
+
+```{r}
+soil <- subset_dataset(Dat.rel, samples = fraction == "Soil")
+soil_means <- rowMeans(as.matrix(soil$Tab[, samples(soil)]))
+names(soil_means) <- taxa(soil)
+top_soil <- names(which.max(soil_means))
+
+endo <- subset_dataset(Dat.rel, samples = fraction == "E")
+endo_means <- rowMeans(as.matrix(endo$Tab[, samples(endo)]))
+names(endo_means) <- taxa(endo)
+top_endo <- names(which.max(endo_means))
+
+c(soil = top_soil, endophytic = top_endo)
+Dat.rel$Tax$Taxonomy[match(c(top_soil, top_endo), taxa(Dat.rel))]
+```
+
+`plotgg()` with a `taxon` plots its abundance in every sample, grouped by
+fraction and coloured by genotype:
+
+```{r}
+plotgg(Dat.rel, taxon = top_soil, x_var = "fraction", col = "accession",
+       ylab = paste(top_soil, "(relative abundance)"))
+plotgg(Dat.rel, taxon = top_endo, x_var = "fraction", col = "accession",
+       ylab = paste(top_endo, "(relative abundance)"))
+```
+
+The most abundant soil OTU is depleted inside the roots, while the most
+abundant endophytic OTU is enriched there compared to soil.
+
+## Where to go next
+
+- `?create_dataset` and `read_dataset()` to load your own data (QIIME,
+  QIIME 2, mothur, DADA2 or plain tables).
+- `collapse_by_taxonomy()` and `pool_samples()` to group taxa and samples.
+- `rarefaction()` to subsample all samples to the same number of reads.
+- `PCA()`, `plotgg_rankabun()` and `site_diversity()` for other views of
+  the data.
