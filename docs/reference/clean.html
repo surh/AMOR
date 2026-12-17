@@ -83,12 +83,13 @@ corresponding rows of <code>Dat$Map</code> (matched by <code>sample_id</code>) a
 Some functions like PCA and some linear models
 won't work if one of the rows or columns of the matrix are all zero,
 and so it is always a good idea to "clean" your dataset.</p>
-<p>remove_samples and remove_taxons take respectively a list of samples or
-taxons to remove from the Dataset.</p>
+<p>To remove samples or taxa by their metadata, taxonomy or IDs, use
+<code><a href="subset_dataset.html">subset_dataset</a></code>; to remove them by their counts, use
+<code><a href="filter_dataset.html">filter_dataset</a></code>.</p>
     </div>
     <div id="see-also">
     <h2>See also</h2>
-    <div class="dont-index"><p><a href="remove_taxons.html">remove_taxons</a>, <a href="remove_samples.html">remove_samples</a>,
+    <div class="dont-index"><p><a href="subset_dataset.html">subset_dataset</a>, <a href="filter_dataset.html">filter_dataset</a>,
 <a href="create_dataset.html">create_dataset</a></p></div>
     </div>
     <div id="author">

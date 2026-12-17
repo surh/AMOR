@@ -33,6 +33,11 @@
 #' matrix.}
 #' \item{\code{write.qiime}}{Use \code{\link{write_dataset}}, which writes
 #' the "qiime" format by default.}
+#' \item{\code{remove_samples}}{Use \code{\link{subset_dataset}} with an
+#' inverted condition, e.g.
+#' \code{subset_dataset(Dat, samples = !sample_id \%in\% ids)}.}
+#' \item{\code{remove_taxons}}{Use \code{\link{subset_dataset}}, e.g.
+#' \code{subset_dataset(Dat, taxa = !taxon_id \%in\% ids)}.}
 #' }
 #'
 #' @param Tab,Dat The abundance data: a Dataset, a Tab tibble or a
@@ -56,6 +61,11 @@
 #' column (name, or number not counting the taxon ID column).
 #' @param simplify For \code{read.am}, whether to return only the
 #' abundance matrix.
+#' @param samples For \code{remove_samples}, the IDs of the samples to
+#' remove.
+#' @param taxons For \code{remove_taxons}, the IDs of the taxa to remove.
+#' @param droplevels For \code{remove_samples}, whether to drop unused
+#' factor levels from Map.
 #' @param x For \code{measurable_taxa} and \code{findGoodOTUs}, the
 #' abundance data: a Dataset, a Tab tibble or a matrix. For
 #' \code{plotgg_taxon} and \code{plotgg_var}, the Map variable for the
@@ -66,7 +76,7 @@
 #' @param ... Arguments passed to the replacement function.
 #'
 #' @name AMOR-deprecated
-#' @aliases measurable_taxa findGoodOTUs findGoodSamples phylogram plotgg_rankabun2 plotgg_taxon plotgg_var read.am write.qiime
+#' @aliases measurable_taxa findGoodOTUs findGoodSamples phylogram plotgg_rankabun2 plotgg_taxon plotgg_var read.am write.qiime remove_samples remove_taxons
 #'
 #' @examples
 #' data(Rhizo)
@@ -96,6 +106,13 @@
 #'                                        x = "fraction"))
 #' # New
 #' p.new <- plotgg(Dat, taxon = "OTU_14834", x_var = "fraction")
+#'
+#' # Old
+#' Dat.old <- suppressWarnings(remove_samples(Dat, c("D1", "D2")))
+#' # New
+#' Dat.new <- subset_dataset(Dat, samples = !sample_id %in% c("D1", "D2"),
+#'                           drop = TRUE)
+#' identical(Dat.old, Dat.new)
 NULL
 
 #' @rdname AMOR-deprecated
@@ -226,6 +243,45 @@ write.qiime <- function(x, file){
                           "in a future version. Use 'write_dataset'",
                           "instead."))
   write_dataset(x, file, format = "qiime")
+}
+
+#' @rdname AMOR-deprecated
+#' @export
+remove_samples <- function(Dat, samples, droplevels = TRUE){
+  .Deprecated("subset_dataset", package = "AMOR",
+              msg = paste("'remove_samples' is deprecated and will be removed",
+                          "in a future version. Use 'subset_dataset(Dat,",
+                          "samples = !sample_id %in% ids)' instead."))
+  .check_remove_ids(Dat, samples, samples(Dat), "samples")
+  .subset_exprs(Dat, samples = !(samples(Dat) %in% samples), taxa = NULL,
+                env = environment(), drop = droplevels, clean = FALSE)
+}
+
+#' @rdname AMOR-deprecated
+#' @export
+remove_taxons <- function(Dat, taxons){
+  .Deprecated("subset_dataset", package = "AMOR",
+              msg = paste("'remove_taxons' is deprecated and will be removed",
+                          "in a future version. Use 'subset_dataset(Dat,",
+                          "taxa = !taxon_id %in% ids)' instead."))
+  .check_remove_ids(Dat, taxons, taxa(Dat), "taxons")
+  .subset_exprs(Dat, samples = NULL, taxa = !(taxa(Dat) %in% taxons),
+                env = environment(), drop = FALSE, clean = FALSE)
+}
+
+# Old checks of remove_samples and remove_taxons
+.check_remove_ids <- function(Dat, ids, all_ids, what){
+  if(!inherits(Dat, "Dataset")){
+    stop("ERROR: An object of class Dataset must be provided.", call. = TRUE)
+  }
+  if(!is.character(ids)){
+    stop("ERROR: ", what, " must be a character vector", call. = TRUE)
+  }
+  if(!all(ids %in% all_ids)){
+    stop("ERROR: some of the elements in ", what, " are not in the Dataset",
+         call. = TRUE)
+  }
+  invisible(TRUE)
 }
 
 # Old behaviour of measurable_taxa, implemented with the new functions

@@ -11,15 +11,16 @@
 #' won't work if one of the rows or columns of the matrix are all zero,
 #' and so it is always a good idea to "clean" your dataset.
 #'
-#' remove_samples and remove_taxons take respectively a list of samples or
-#' taxons to remove from the Dataset.
+#' To remove samples or taxa by their metadata, taxonomy or IDs, use
+#' \code{\link{subset_dataset}}; to remove them by their counts, use
+#' \code{\link{filter_dataset}}.
 #'
 #' @param Dat A Dataset object
 #' @param verbose logical indicating whether to print info about the results.
 #'
 #' @return A Dataset object
 #' @author Sur Herrera Paredes
-#' @seealso \link{remove_taxons}, \link{remove_samples},
+#' @seealso \link{subset_dataset}, \link{filter_dataset},
 #' \link{create_dataset}
 #' @export
 #'

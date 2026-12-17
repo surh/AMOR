@@ -11,6 +11,8 @@
 \alias{plotgg_var}
 \alias{read.am}
 \alias{write.qiime}
+\alias{remove_samples}
+\alias{remove_taxons}
 \title{Deprecated functions in AMOR}
 \usage{
 measurable_taxa(
@@ -57,6 +59,10 @@ plotgg_var(Map, var.name, x, col = NULL, theme = theme_blackbox(), Dat)
 read.am(file, format = "am", taxonomy = FALSE, simplify = FALSE)
 
 write.qiime(x, file)
+
+remove_samples(Dat, samples, droplevels = TRUE)
+
+remove_taxons(Dat, taxons)
 }
 \arguments{
 \item{x}{For \code{measurable_taxa} and \code{findGoodOTUs}, the
@@ -101,6 +107,14 @@ column (name, or number not counting the taxon ID column).}
 
 \item{simplify}{For \code{read.am}, whether to return only the
 abundance matrix.}
+
+\item{samples}{For \code{remove_samples}, the IDs of the samples to
+remove.}
+
+\item{droplevels}{For \code{remove_samples}, whether to drop unused
+factor levels from Map.}
+
+\item{taxons}{For \code{remove_taxons}, the IDs of the taxa to remove.}
 }
 \description{
 These functions still work but will be removed in a future version.
@@ -137,6 +151,11 @@ taxon ID column). With \code{simplify = TRUE} it returns the abundance
 matrix.}
 \item{\code{write.qiime}}{Use \code{\link{write_dataset}}, which writes
 the "qiime" format by default.}
+\item{\code{remove_samples}}{Use \code{\link{subset_dataset}} with an
+inverted condition, e.g.
+\code{subset_dataset(Dat, samples = !sample_id \%in\% ids)}.}
+\item{\code{remove_taxons}}{Use \code{\link{subset_dataset}}, e.g.
+\code{subset_dataset(Dat, taxa = !taxon_id \%in\% ids)}.}
 }
 }
 \examples{
@@ -167,4 +186,11 @@ p.old <- suppressWarnings(plotgg_taxon(Dat, taxon = "OTU_14834",
                                        x = "fraction"))
 # New
 p.new <- plotgg(Dat, taxon = "OTU_14834", x_var = "fraction")
+
+# Old
+Dat.old <- suppressWarnings(remove_samples(Dat, c("D1", "D2")))
+# New
+Dat.new <- subset_dataset(Dat, samples = !sample_id \%in\% c("D1", "D2"),
+                          drop = TRUE)
+identical(Dat.old, Dat.new)
 }

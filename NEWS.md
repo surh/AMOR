@@ -7,8 +7,9 @@ ID columns instead of row names. Only `create_dataset` and its accessors,
 methods for them, `taxogram` (formerly `phylogram`), `plotgg_rankabun` and
 `plotgg.Dataset` (formerly `plotgg_taxon` and `plotgg_var`), `pool_samples`,
 `rarefaction`, `read_dataset` and `write_dataset` (formerly `read.am` and
-`write.qiime`), `site_diversity`, `compare_site_diversity` and
-`total_richness` have been updated so far.
+`write.qiime`), `site_diversity`, `compare_site_diversity`, `total_richness`
+and `subset_dataset` (replacing `remove_samples`, `remove_taxons` and
+`subset.Dataset`) have been updated so far.
 
 1. `create_dataset` now stores `Tab`, `Map` and `Tax` as tibbles. `Tab` and
 `Tax` require a `taxon_id` column, and `Map` a `sample_id` column. IDs are
@@ -234,7 +235,21 @@ outline, the axes are labelled, and `p` and the input are checked.
 51. `total_richness` accepts a Dataset, a Tab tibble or a vector (one
 sample) besides a matrix. The examples of the diversity functions show a
 Shannon diversity function that does not need `vegan`.
-52. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+52. New `subset_dataset` function to keep the samples that meet a condition
+on their metadata (`samples`, evaluated in `Map`) and/or the taxa that meet a
+condition on their taxonomy (`taxa`, evaluated in `Tax`), in one call.
+Conditions can give logical vectors (`NA` counts as `FALSE`) or the IDs to
+keep; `sample_id` and `taxon_id` can always be used, and inverting a
+condition removes samples or taxa. Options `drop` (drop unused factor levels)
+and `clean` (apply `clean`). It is Dataset-first, and its default method
+builds a Dataset from a Tab tibble or matrix with optional `Map` and `Tax`.
+53. `subset.Dataset` now calls `subset_dataset`, so `subset(Dat, ...)` works
+with tibble-based Datasets and can also select taxa. Its second argument is
+now called `samples` (`subset =` is still accepted), and it accepts `...`.
+54. `remove_samples` and `remove_taxons` still work, but emit a deprecation
+warning and will be removed in a future version; use `subset_dataset` with
+an inverted condition (see `?"AMOR-deprecated"`).
+55. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2

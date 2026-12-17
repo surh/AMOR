@@ -9,8 +9,6 @@ reference:
       - find_measurable_taxa
       - filter_dataset
       - normalize
-      - remove_samples
-      - remove_taxons
       - samples
       - pool_samples
       - rarefaction
@@ -36,7 +34,7 @@ reference:
       - PCA
       - PCO
       - site_diversity
-      - subset.Dataset
+      - subset_dataset
   - title: "I/O"
     desc: "Functions for reading and writing data."
     contents:
