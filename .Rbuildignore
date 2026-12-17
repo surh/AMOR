@@ -1,3 +1,5 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^Rplots\.pdf$
+^.travis.yml$
+^LICENSE$

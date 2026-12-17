@@ -6,7 +6,6 @@ Depends:
     R (>= 3.5.0),
     ggplot2(>= 3.5.0),
     ggdendro(>= 0.1-15),
-    reshape2(>= 1.2.2),
     grid(>= 3.0.2)
 Imports:
     cowplot (>= 1.1.0),
@@ -18,12 +17,12 @@ Suggests:
     labdsv (>= 1.5-0),
     testthat (>= 3.0.0),
     withr
-Date: 2023-02-21
+Date: 2026-12-16
 Authors@R: c(person("Sur", "Herrera Paredes",
                     role = c("aut", "cre"),
 		    email = "sur@liigh.unam.mx",
 		    comment = c(ORCID = "0000-0001-9246-8337")))
-Description: Abundance Matrix Operations in R
+Description: Package for performing Abundance Matrix Operations in R
 URL: https://github.com/surh/AMOR,
      https://surh.github.io/AMOR
 BugReports: https://github.com/surh/AMOR/issues
