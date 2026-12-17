@@ -1,5 +1,6 @@
 # AMOR 0.3-1 (dev)
-1. Updating zenodo badge
+1. Updating zenodo badge.
+2. Updating TODO list.
 
 # AMOR 0.3-0
 **Breaking change:** Dataset objects are now built from tibbles with explicit
