@@ -9,3 +9,5 @@ https://github.com/surh/AMOR/tree/8b17ae14b0341bbd15b5f8e7ed2c44b2ab3d0864/R
 7. Give transformation options to user in heatgg,
 update legend as needed
 8. Create a pivot_long version of the dataset
+9. Create a resampled dataset object either via rarefaction,
+bootstrap or other. Might be useful
