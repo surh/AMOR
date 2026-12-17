@@ -93,7 +93,9 @@ rows as <code>x</code> and one column per group.</p>
 are combined with <code>FUN</code>, using <code><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></code>. Groups are
 returned in the order of the levels of <code>factor(groups)</code>; unused
 levels are dropped. This is a low-level utility that works on plain
-matrices; see <code><a href="collapse_by_taxonomy.html">collapse_by_taxonomy</a></code> for Dataset objects.</p>
+matrices; for Dataset objects see <code><a href="collapse_by_taxonomy.html">collapse_by_taxonomy</a></code>,
+which pools taxa (rows), and its complement <code><a href="pool_samples.html">pool_samples</a></code>,
+which pools samples (columns).</p>
     </div>
     <div id="see-also">
     <h2>See also</h2>

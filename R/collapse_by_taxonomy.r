@@ -16,6 +16,10 @@
 #' Abundances of the taxa in each group are combined with \code{FUN} (see
 #' \code{\link{collapse_matrix}}). Groups cannot contain missing values.
 #'
+#' This is the complement of \code{\link{pool_samples}}: that function pools
+#' samples (columns of the abundance table), while
+#' \code{collapse_by_taxonomy} pools taxa (rows).
+#'
 #' The default method takes an abundance table and an optional taxonomy
 #' table, builds a Dataset with \code{\link{create_dataset}} (which checks
 #' that they are consistent), and calls the Dataset method.
@@ -50,7 +54,7 @@
 #' tibble with a \code{taxon_id} column otherwise.
 #'
 #' @seealso \link{create_dataset}, \link{get_tax_level},
-#' \link{collapse_matrix}
+#' \link{collapse_matrix}, \link{pool_samples}
 #'
 #' @author Sur Herrera Paredes
 #'

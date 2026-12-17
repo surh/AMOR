@@ -32,7 +32,9 @@ The elements (rows or columns) of \code{x} that belong to the same group
 are combined with \code{FUN}, using \code{\link{tapply}}. Groups are
 returned in the order of the levels of \code{factor(groups)}; unused
 levels are dropped. This is a low-level utility that works on plain
-matrices; see \code{\link{collapse_by_taxonomy}} for Dataset objects.
+matrices; for Dataset objects see \code{\link{collapse_by_taxonomy}},
+which pools taxa (rows), and its complement \code{\link{pool_samples}},
+which pools samples (columns).
 }
 \examples{
 x <- cbind(rbind(matrix(0,2,2),matrix(1,2,2)),

@@ -146,6 +146,9 @@ the number of taxa, giving the group of each taxon. In this case
 <code>Dat$Tax</code> is not required.</p></li>
 </ul><p>Abundances of the taxa in each group are combined with <code>FUN</code> (see
 <code><a href="collapse_matrix.html">collapse_matrix</a></code>). Groups cannot contain missing values.</p>
+<p>This is the complement of <code><a href="pool_samples.html">pool_samples</a></code>: that function pools
+samples (columns of the abundance table), while
+<code>collapse_by_taxonomy</code> pools taxa (rows).</p>
 <p>The default method takes an abundance table and an optional taxonomy
 table, builds a Dataset with <code><a href="create_dataset.html">create_dataset</a></code> (which checks
 that they are consistent), and calls the Dataset method.</p>
@@ -153,7 +156,7 @@ that they are consistent), and calls the Dataset method.</p>
     <div id="see-also">
     <h2>See also</h2>
     <div class="dont-index"><p><a href="create_dataset.html">create_dataset</a>, <a href="get_tax_level.html">get_tax_level</a>,
-<a href="collapse_matrix.html">collapse_matrix</a></p></div>
+<a href="collapse_matrix.html">collapse_matrix</a>, <a href="pool_samples.html">pool_samples</a></p></div>
     </div>
     <div id="author">
     <h2>Author</h2>

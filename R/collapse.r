@@ -7,7 +7,9 @@
 #' are combined with \code{FUN}, using \code{\link{tapply}}. Groups are
 #' returned in the order of the levels of \code{factor(groups)}; unused
 #' levels are dropped. This is a low-level utility that works on plain
-#' matrices; see \code{\link{collapse_by_taxonomy}} for Dataset objects.
+#' matrices; for Dataset objects see \code{\link{collapse_by_taxonomy}},
+#' which pools taxa (rows), and its complement \code{\link{pool_samples}},
+#' which pools samples (columns).
 #'
 #' @param x A \code{matrix} object.
 #' @param groups A vector or factor of the same length as the rows or

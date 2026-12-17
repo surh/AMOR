@@ -8,67 +8,114 @@
 \usage{
 pool_samples(x, ...)
 
-\method{pool_samples}{default}(x, groups, FUN = sum, return.dataset = FALSE)
+\method{pool_samples}{default}(x, groups, FUN = sum, Map = NULL, Tax = NULL, ...)
 
-\method{pool_samples}{Dataset}(x, groups, FUN = sum, return.dataset = FALSE)
+\method{pool_samples}{Dataset}(x, groups, FUN = sum, ...)
 }
 \arguments{
-\item{x}{Either a numerical matrix or a Dataset object. For a numerical
-matrix, samples are given as columns and taxa as rows.}
+\item{x}{A Dataset object (see \code{\link{create_dataset}}) or, for the
+default method, an abundance table: a tibble with a \code{taxon_id}
+column and one numeric column per sample, or a numeric matrix with taxa
+as rows and samples as columns, with row and column names.}
 
-\item{groups}{For the default and Dataset methods this can be either a vector
-or factor specifying to which group each sample belongs. Vectors will be
-converted to a factor with the \code{factor} function. It must be of the same length
-as \code{ncol(x)}. For the Dataset method, it can also be a single character string or
-numeric value indicating the column from x$Map to be used as a grouping factor.}
+\item{...}{Arguments passed to the Dataset method. The old
+\code{return.dataset} argument is ignored, with a warning.}
 
-\item{FUN}{Function to apply when collapsing the data. Defaults to \code{sum},
-which is ideal for count data. For proportioanl data \code{mean} or \code{median}
-might be more appropriate. Any function that takes a vector of numbers and returns
-a single numeric value can be used.}
+\item{groups}{A single column name or number of the Map, or a vector or
+factor with one element per sample, indicating how to group samples.}
 
-\item{return.dataset}{Logical, if TRUE returns a dataset}
+\item{FUN}{Function to apply when pooling. Defaults to \code{sum}, which
+is ideal for count data. For proportional data \code{mean} or
+\code{median} might be more appropriate. Any function that takes a
+numeric vector and returns a single number can be used.}
+
+\item{Map}{Optional sample metadata for the default method: a tibble
+with a \code{sample_id} column.}
+
+\item{Tax}{Optional taxonomy for the default method: a tibble with a
+\code{taxon_id} column.}
 }
 \value{
-The default method returns a \code{matrix} object, unless return.dataset
-is TRUE, in which case it returns a Dataset.
-
-The Dataset method returns a \code{Dataset} object when Dat includes a Tax element
-(see \code{create_dataset}); when the Tax element is missing it returns a
-\code{matrix} object. If return.dataset is TRUE, return a dataset
+A Dataset object with one sample per group:
+\describe{
+\item{Tab}{The pooled abundances, with one column per group.}
+\item{Map}{A \code{sample_id} column with the group names, plus every
+column of the original Map that has a single value within each group
+(e.g. the grouping variable). \code{NULL} if \code{x} had no Map.}
+\item{Tax}{The same as in \code{x}.}
+}
 }
 \description{
-Pools abundances from samples according to a grouping factor.
+Pools the abundances of groups of samples, e.g. all samples of the same
+treatment, into one sample per group.
 }
 \details{
-Wrapper for \code{collapse_matrix}. This function is useful to calculate
-per-group summary statistics per taxon.
+This is the complement of \code{\link{collapse_by_taxonomy}}: that
+function pools taxa (rows of the abundance table), while
+\code{pool_samples} pools samples (columns). Both are built on
+\code{\link{collapse_matrix}}.
 
-The default method takes an abundance matrix and a grouping factor,
-then applies the aggregating function FUN to the groups of samples
-defined by the grouping factor.
+The Dataset method does the work. Samples are grouped by:
+\itemize{
+\item If \code{groups} is a single column name or number, that column of
+\code{x$Map}. Column numbers count the \code{sample_id} column.
+\item Otherwise \code{groups} is a vector or factor, of length equal to
+the number of samples, giving the group of each sample. In this case
+\code{x$Map} is not required.
+}
+The abundances of each taxon in the samples of a group are combined with
+\code{FUN}. Groups cannot contain missing values, and are returned in the
+order of the levels of \code{factor(groups)}.
 
-The Dataset method takes a Dataset object and obtains the grouping factor
-from the Map element.
+The default method takes an abundance table (a tibble with a
+\code{taxon_id} column, or a matrix with taxa as rows and samples as
+columns), and optional \code{Map} and \code{Tax}. It builds a Dataset with
+\code{\link{create_dataset}}, which checks that they are consistent, and
+calls the Dataset method.
 }
 \examples{
-library(AMOR)
 data(Rhizo)
 data(Rhizo.map)
 data(Rhizo.tax)
-Dat <- create_dataset(Rhizo,Rhizo.map,Rhizo.tax)
+Dat <- create_dataset(Rhizo, Rhizo.map, Rhizo.tax)
 
-# The following returns a numeric matrix
-Collapsed1 <- pool_samples(x = Dat$Tab,groups = Dat$Map$fraction)
+# Total counts per fraction
+Dat.fraction <- pool_samples(Dat, groups = "fraction")
+Dat.fraction
+Dat.fraction$Map
 
-# The following returns a Dataset
-Collapsed2 <- pool_samples(x = Dat,groups = "fraction")
+# Mean per accession (the 3rd column of Map, counting sample_id)
+colnames(Dat$Map)
+Dat.acc <- pool_samples(Dat, groups = 3, FUN = mean)
+Dat.acc$Map
 
-# You can also directly pass a grouping factor to the Dataset method
-Collapsed3 <- pool_samples(x = Dat,groups = Dat$Map$fraction)
+# A custom grouping vector, e.g. all samples into one, to get the
+# total counts per taxon
+Dat.all <- pool_samples(Dat, groups = rep("all", length(samples(Dat))))
+Dat.all$Tab
 
-# A way to calculate the overall counts per taxa
-res <- pool_samples(Dat$Tab, groups = rep("all", length.out = ncol(Rhizo)))
+# Combine fraction and accession
+Dat.both <- pool_samples(Dat, groups = paste(Dat$Map$fraction,
+                                             Dat$Map$accession,
+                                             sep = "."))
+Dat.both$Map
+
+# Pooled datasets can be used with any other function, e.g. to plot
+# phyla per fraction
+taxogram(Dat.fraction, level = 4, ntaxa = 5)
+
+# The default method takes the tables directly and returns a Dataset;
+# Tab can be a tibble ...
+pool_samples(Rhizo, groups = "fraction", Map = Rhizo.map)
+
+# ... or a matrix with taxa as rows
+mat <- as.matrix(Rhizo[, -1])
+rownames(mat) <- Rhizo$taxon_id
+pool_samples(mat, groups = Rhizo.map$fraction)
+}
+\seealso{
+\code{\link{collapse_by_taxonomy}}, \code{\link{collapse_matrix}},
+\code{\link{create_dataset}}
 }
 \author{
 Sur Herrera Paredes

@@ -6,41 +6,97 @@
 \alias{rarefaction.Dataset}
 \title{Rarefaction}
 \usage{
-rarefaction(x, sample)
+rarefaction(x, ...)
 
-\method{rarefaction}{default}(x, sample)
+\method{rarefaction}{default}(x, sample, Map = NULL, Tax = NULL, ...)
 
-\method{rarefaction}{Dataset}(x, sample)
+\method{rarefaction}{Dataset}(x, sample, ...)
 }
 \arguments{
-\item{x}{Either a matrix object or a Dataset object.
-If a matrix is passed, samples must be the columns
-and rows the species.}
+\item{x}{A Dataset object (see \code{\link{create_dataset}}) or, for the
+default method, an abundance table: a tibble with a \code{taxon_id}
+column and one numeric column per sample, or a numeric matrix with taxa
+as rows and samples as columns, with row and column names. Abundances
+must be counts (non-negative integers).}
 
-\item{sample}{Sample size, either a single integer
-value or a vector of the same length the number of
-columns (samples) of x.}
+\item{...}{Arguments passed to the Dataset method.}
+
+\item{sample}{Sample size (number of reads to keep): either a single
+non-negative integer used for all samples, or one per sample.}
+
+\item{Map}{Optional sample metadata for the default method: a tibble
+with a \code{sample_id} column.}
+
+\item{Tax}{Optional taxonomy for the default method: a tibble with a
+\code{taxon_id} column.}
 }
 \value{
-The defualt method returns a matrix with
-the rarefied counts. The Dataset method returns a
-Dataset object where the Tab element is the rarefied
-counts.
+A Dataset object whose \code{Tab} has the rarefied counts, with
+the same \code{Map} and \code{Tax} as \code{x}. The default method also
+returns a Dataset (previously a matrix).
 }
 \description{
-Performs rarefaction on count table.
+Rarefies the counts of each sample to a fixed sequencing depth, by
+randomly subsampling its reads without replacement.
 }
 \details{
-Modified from the rrarefy function of vegan-2.0-4.
+For each sample, \code{sample} reads are drawn at random, without
+replacement, from all its reads (one per count), and the rarefied count of
+each taxon is the number of its reads drawn. Modified from the
+\code{rrarefy} function of vegan-2.0-4.
+
+The result is random: set a seed with \code{\link{set.seed}} before
+calling \code{rarefaction} (and record it) to make it reproducible. The
+same seed gives the same result as in previous versions of AMOR.
+
+Every sample must have at least as many counts as its sample size.
+Remove the samples with fewer counts first, e.g. with
+\code{\link{filter_dataset}} and \code{min_counts}. Taxa may end up
+without counts in any sample; remove them with \code{\link{clean}}.
+
+The Dataset method does the work. The default method takes an abundance
+table (a tibble with a \code{taxon_id} column, or a matrix with taxa as
+rows and samples as columns), and optional \code{Map} and \code{Tax}. It
+builds a Dataset with \code{\link{create_dataset}}, which checks that they
+are consistent, and calls the Dataset method.
 }
 \examples{
 data(Rhizo)
 data(Rhizo.map)
-Dat <- create_dataset(Rhizo,Rhizo.map)
-set.seed(712) # Always specify and save the seed before rarefaction
-rarefaction(x=Dat$Tab,sample=100)
+Dat <- create_dataset(Rhizo, Rhizo.map)
+
+# Always specify and save the seed before rarefaction
 set.seed(712)
-rarefaction(x=Dat,sample=100)$Tab
+Dat.rare <- rarefaction(Dat, sample = 100)
+colSums(Dat.rare$Tab[, samples(Dat.rare)])
+
+# Samples need at least 'sample' counts: remove the others first,
+# and the taxa left without counts afterwards
+range(colSums(Dat$Tab[, samples(Dat)]))
+Dat.filt <- filter_dataset(Dat, min_counts = 400, filter_taxa = FALSE)
+set.seed(712)
+Dat.rare <- clean(rarefaction(Dat.filt, sample = 400))
+Dat.rare
+
+# A different depth per sample, e.g. half of its counts
+depths <- floor(colSums(Dat$Tab[, samples(Dat)]) / 2)
+set.seed(712)
+Dat.half <- rarefaction(Dat, sample = depths)
+
+# The default method takes the tables directly and returns a Dataset;
+# Tab can be a tibble ...
+set.seed(712)
+rarefaction(Rhizo, sample = 100, Map = Rhizo.map)
+
+# ... or a matrix with taxa as rows
+mat <- as.matrix(Rhizo[, -1])
+rownames(mat) <- Rhizo$taxon_id
+set.seed(712)
+rarefaction(mat, sample = 100)
+}
+\seealso{
+\code{\link{filter_dataset}}, \code{\link{find_good_samples}},
+\code{\link{clean}}, \code{\link{normalize}}
 }
 \author{
 Sur Herrera Paredes

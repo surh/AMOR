@@ -5,8 +5,8 @@ ID columns instead of row names. Only `create_dataset` and its accessors,
 `collapse_by_taxonomy`, `find_good_samples`, `find_measurable_taxa`,
 `filter_dataset`, `heatgg`, `normalize`, `PCA`, `PCO`, the `plotgg`
 methods for them, `taxogram` (formerly `phylogram`), `plotgg_rankabun` and
-`plotgg.Dataset` (formerly `plotgg_taxon` and `plotgg_var`) have been updated
-so far.
+`plotgg.Dataset` (formerly `plotgg_taxon` and `plotgg_var`), `pool_samples`
+and `rarefaction` have been updated so far.
 
 1. `create_dataset` now stores `Tab`, `Map` and `Tax` as tibbles. `Tab` and
 `Tax` require a `taxon_id` column, and `Map` a `sample_id` column. IDs are
@@ -178,7 +178,25 @@ show all samples in one group. Without `col`, it no longer shows a spurious
 `aes_string` and `size`.
 42. The `plotgg` help page lists the new Dataset method, and the
 `create_dataset` help has plotting examples.
-43. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
+43. `pool_samples` works with tibble-based Datasets and always returns a
+Dataset (previously a matrix unless the Dataset had `Tax` or
+`return.dataset = TRUE`). Its `Map` has the group names as `sample_id`,
+plus the original Map columns that are constant within groups (e.g. the
+grouping variable), and its `Tax` is kept. `return.dataset` was removed (it
+is ignored with a warning). The default method accepts a Tab tibble or a
+matrix, with optional `Map` and `Tax`, and builds a Dataset with
+`create_dataset`. Column numbers in `groups` now count the `sample_id`
+column, as in `collapse_by_taxonomy`, and missing values in `groups` give an
+error. Might break backwards compatibility.
+44. `pool_samples` is documented as the complement of `collapse_by_taxonomy`
+(pooling samples instead of taxa); both use `collapse_matrix`.
+45. `rarefaction` works with tibble-based Datasets and always returns a
+Dataset; the default method accepts a Tab tibble or a matrix (previously
+only a matrix, returning a matrix), with optional `Map` and `Tax`. It gives
+clear errors for non-count data, invalid `sample` values, and samples with
+fewer counts than the sample size (naming them). The same seed gives the
+same result as before. Might break backwards compatibility.
+46. Fixed matrix checking in `collapse_by_taxonomy`, `pool_samples`,
 and `rarefaction` (Issue https://github.com/surh/AMOR/issues/32).
 
 # AMOR 0.2-2
