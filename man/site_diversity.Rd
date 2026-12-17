@@ -2,65 +2,115 @@
 % Please edit documentation in R/site_diversity.r
 \name{site_diversity}
 \alias{site_diversity}
-\title{Diversity across sites.}
+\alias{site_diversity.default}
+\alias{site_diversity.Dataset}
+\title{Diversity across sites}
 \usage{
-site_diversity(Dat, factor, group, divfun = total_richness, nperm = 20)
+site_diversity(...)
+
+\method{site_diversity}{default}(Tab, Map = NULL, ...)
+
+\method{site_diversity}{Dataset}(
+  Dat,
+  factor = NULL,
+  group = NULL,
+  divfun = total_richness,
+  nperm = 20,
+  ...
+)
 }
 \arguments{
-\item{Dat}{A Dataset object}
+\item{...}{Arguments passed to the Dataset method.}
 
-\item{factor}{String representing the name of the variable to be
-used for grouping samples. Must correspond to a header name in
-the Mat portion of the Dataset object.}
+\item{Tab}{An abundance table: either a tibble with a \code{taxon_id}
+column and one numeric column per sample, or a numeric matrix with taxa
+as rows and samples as columns, with row and column names.}
 
-\item{group}{Value of the variable defined in factor to extract.
-See examples.}
+\item{Map}{Sample metadata: a tibble with a \code{sample_id} column (see
+\code{\link{create_dataset}}). Optional for \code{site_diversity}
+(needed for \code{factor}), required for \code{compare_site_diversity}.}
 
-\item{divfun}{Function that returns a diversity estimate given
-a matrix of samples. See total_richness and examples to see how
-to define your function.}
+\item{Dat}{A Dataset object (see \code{\link{create_dataset}}).}
+
+\item{factor}{Name of the Map variable used to select samples. If
+\code{NULL} (default), all samples are used.}
+
+\item{group}{Value of \code{factor} whose samples are used. Required if
+\code{factor} is given.}
+
+\item{divfun}{Function that returns a diversity estimate given a matrix
+of samples (see Details). Defaults to \code{\link{total_richness}}.}
 
 \item{nperm}{Number of permutations to perform.}
 }
 \value{
-A data.frame of class \code{site.diversity} which contains the following variables:
+A tibble of class \code{site.diversity}, with one row per number
+of sites and the following columns:
 \describe{
-  \item{mean}{Mean diversity value of all permutations}
-  \item{sd}{Standard deviation of the diversity estimates estimated from the permutations.}
-  \item{nsites}{Number of sites (ie. samples).}
-  \item{group}{Variable used for selecting the samples.}
+  \item{mean}{Mean diversity over all permutations.}
+  \item{sd}{Standard deviation of the diversity over permutations.}
+  \item{nsites}{Number of sites (i.e. samples).}
+  \item{group}{The value of \code{group}, or "all".}
 }
+It can be plotted with \code{\link{plotgg.site.diversity}}.
 }
 \description{
-Calculates a diversity measure as a function of adding samples,
-and uses permutation to obtain a confidence interval.
+Calculates a diversity measure as a function of the number of sites
+(samples) pooled together, and uses random permutations of the order of
+the samples to estimate its mean and standard deviation. With the default
+\code{divfun}, this gives a species (taxon) accumulation curve.
+}
+\details{
+For each of \code{nperm} permutations, samples are put in a random order,
+and \code{divfun} is applied to the first sample, the first two samples,
+and so on until all samples are included. The result has the mean and
+standard deviation, over permutations, of the diversity of each number of
+sites. The result is random: set a seed with \code{\link{set.seed}} to
+make it reproducible (the same seed gives the same result as in previous
+versions of AMOR).
+
+\code{divfun} receives a numeric matrix with taxa as rows and the pooled
+samples as columns (always a matrix, even with one sample), and must
+return a single number. See \code{\link{total_richness}} (the default)
+for an example.
+
+The Dataset method does the work. The default method takes an abundance
+table (a tibble with a \code{taxon_id} column, or a matrix with taxa as
+rows and samples as columns) and optional sample metadata, builds a
+Dataset with \code{\link{create_dataset}}, and calls the Dataset method.
 }
 \examples{
 data(Rhizo)
 data(Rhizo.map)
-data(Rhizo.tax)
-Dat <- create_dataset(Rhizo,Rhizo.map,Rhizo.tax)
+Dat <- create_dataset(Rhizo, Rhizo.map)
 
-soil.sitediv <- site_diversity(Dat = Dat,
-                               factor = "accession",
-                               group = "Soil")
-col.sitediv <- site_diversity(Dat = Dat,
-                              factor = "accession",
-                              group = "Col")
+# Taxon accumulation in the soil samples and in all samples
+set.seed(76)
+soil.sitediv <- site_diversity(Dat, factor = "accession", group = "Soil")
+soil.sitediv
 plotgg(soil.sitediv)
-plotgg(col.sitediv)
 
-# The following function requires the vegan package installed
-# and can be used with the site_diversity function.
-#divfun <- function(x){
-#  if(!is.null(ncol(x)))
-#    x <- rowSums(x)
-#  s <- vegan::diversity(x)
-#  return(s)
-#}
+all.sitediv <- site_diversity(Dat, nperm = 50)
+plotgg(all.sitediv, p = c(0.05, 0.95))
+
+# Any function that takes a matrix of samples and returns one number
+# can be used, e.g. the Shannon diversity of the pooled samples
+shannon <- function(x){
+  p <- rowSums(x) / sum(x)
+  p <- p[p > 0]
+  -sum(p * log(p))
+}
+col.shannon <- site_diversity(Dat, factor = "accession", group = "Col",
+                              divfun = shannon)
+plotgg(col.shannon)
+
+# The default method takes the tables directly; Tab can be a tibble or a
+# matrix
+site_diversity(Rhizo, Map = Rhizo.map, factor = "fraction", group = "E")
 }
 \seealso{
-\link{compare_site_diversity}, \link{total_richness}
+\code{\link{compare_site_diversity}},
+\code{\link{total_richness}}, \code{\link{plotgg.site.diversity}}
 }
 \author{
 Sur Herrera Paredes

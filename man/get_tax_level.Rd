@@ -2,36 +2,68 @@
 % Please edit documentation in R/get_tax_level.r
 \name{get_tax_level}
 \alias{get_tax_level}
+\alias{get_tax_level.default}
+\alias{get_tax_level.Dataset}
 \title{Get tax level}
 \usage{
-get_tax_level(Tax, level = 4, sepchar = ";")
+get_tax_level(Tax, ...)
+
+\method{get_tax_level}{default}(Tax, level = 4, sepchar = ";", ...)
+
+\method{get_tax_level}{Dataset}(Tax, ...)
 }
 \arguments{
-\item{Tax}{A data.frame with a column named 'Taxonomy' which is
-a character vector with taxonomy strings.}
+\item{Tax}{A Dataset object, a tibble (or data.frame) with a column named
+'Taxonomy' which contains taxonomy strings, or a character vector of
+taxonomy strings.}
 
-\item{level}{The level to return}
+\item{...}{Other arguments passed to the default method.}
+
+\item{level}{The level to return. A single positive integer.}
 
 \item{sepchar}{The separator of each level in the
 taxonomy string}
 }
 \value{
-A vector of taxonomy strings truncated at the
-specified level
+A character vector of taxonomy strings truncated at the
+specified level, in the same order as the input (i.e. the rows of
+\code{Tax}, or the taxa of the Dataset).
 }
 \description{
-Processes a vector of txonomy strings and
-returns a vector with the specified level
+Processes taxonomy strings and returns them truncated at the
+specified level.
 }
 \details{
 It splits each taxonomy string according to separator and
 returns the specified level. If there are fewer levels
-than the specified number, it returns the value 'unclassified'
+than the specified number, or the taxonomy is missing (\code{NA}),
+it returns the value 'unclassified'.
+
+The taxonomy strings can be given as:
+\itemize{
+\item A Dataset object (see \code{\link{create_dataset}}); the
+\code{Taxonomy} column of its \code{Tax} element is used.
+\item A Tax tibble (or data.frame) with a \code{Taxonomy} column.
+\item A character vector (or factor) of taxonomy strings.
+}
 }
 \examples{
-tax <- data.frame(ID = letters[1:4],
-                  Taxonomy = c('a;b;c;d','a;b','A;B;C','A;B;C;D'))
+tax <- tibble::tibble(taxon_id = letters[1:4],
+                      Taxonomy = c('a;b;c;d','a;b','A;B;C','A;B;C;D'))
 get_tax_level(tax, level = 2)
+get_tax_level(tax, level = 3)
+
+# A character vector of taxonomy strings
+get_tax_level(tax$Taxonomy, level = 1)
+
+# From a Dataset
+data(Rhizo)
+data(Rhizo.tax)
+Dat <- create_dataset(Rhizo, Tax = Rhizo.tax)
+table(get_tax_level(Dat, level = 4))
+}
+\seealso{
+\code{\link{collapse_by_taxonomy}}, \code{\link{Rhizo.tax}}
 }
 \author{
 Sur Herrera Paredes

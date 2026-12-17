@@ -1,27 +1,35 @@
 Package: AMOR
 Type: Package
 Title: Abundance Matrix Operations in R
-Version: 0.2-2
+Version: 0.3-0
 Depends:
-    ggplot2(>= 0.9.3.1),
+    R (>= 3.5.0),
+    ggplot2(>= 3.5.0),
     ggdendro(>= 0.1-15),
-    reshape2(>= 1.2.2),
-    grid(>= 3.0.2),
-    MASS
+    grid(>= 3.0.2)
 Imports:
-    plyr (>= 1.8-4)
+    cowplot (>= 1.1.0),
+    stats,
+    tibble (>= 3.0.0),
+    tidyr (>= 1.0.0)
 Suggests:
     vegan (>= 2.0-10),
     labdsv (>= 1.5-0),
-Date: 2023-02-16
+    testthat (>= 3.0.0),
+    withr,
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
+Date: 2026-12-16
 Authors@R: c(person("Sur", "Herrera Paredes",
                     role = c("aut", "cre"),
 		    email = "sur@liigh.unam.mx",
 		    comment = c(ORCID = "0000-0001-9246-8337")))
-Description: Abundance Matrix Operations in R
+Description: Package for performing Abundance Matrix Operations in R
 URL: https://github.com/surh/AMOR,
      https://surh.github.io/AMOR
 BugReports: https://github.com/surh/AMOR/issues
 License: GPL-3
-RoxygenNote: 7.2.3
 Encoding: UTF-8
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1

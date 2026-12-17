@@ -4,71 +4,159 @@
 \alias{plotgg_rankabun}
 \alias{plotgg_rankabun.default}
 \alias{plotgg_rankabun.Dataset}
-\title{Make rank abundance plot}
+\title{Rank abundance plot}
 \usage{
 plotgg_rankabun(...)
 
-\method{plotgg_rankabun}{default}(
-  Tab,
-  Map = NULL,
-  groupby = NULL,
-  sortby = NULL,
-  theme = theme_blackbox(),
-  variable.name = "Taxon",
-  value.name = "Abundance",
-  FUN = mean
-)
+\method{plotgg_rankabun}{default}(Tab, Map = NULL, ...)
 
 \method{plotgg_rankabun}{Dataset}(
   Dat,
   groupby = NULL,
   sortby = NULL,
+  FUN = mean,
+  poisson_ci = FALSE,
+  conf_level = 0.95,
+  ci_method = c("exact", "normal"),
+  alpha = 0.2,
   theme = theme_blackbox(),
   variable.name = "Taxon",
   value.name = "Abundance",
-  FUN = mean
+  ...
 )
 }
 \arguments{
-\item{Tab}{A matrix object with samples as columns and taxa as rows.}
+\item{...}{Arguments passed to the Dataset method.}
 
-\item{Map}{A data frame with metadata for Tab. Each row must be a
-sample with row names matching column names in Tab and in the same order as in Tab.}
+\item{Tab}{An abundance table: either a tibble with a \code{taxon_id}
+column and one numeric column per sample, or a numeric matrix with taxa
+as rows and samples as columns, with row and column names.}
 
-\item{groupby}{Variable name to be used for grouping samples before plotting th rank abundance.}
+\item{Map}{Optional sample metadata: a tibble with a \code{sample_id}
+column (see \code{\link{create_dataset}}). Needed for \code{groupby}.}
 
-\item{sortby}{Variable value to be used as reference for sorting the taxa in the rank abundance plot.}
+\item{Dat}{A Dataset object (see \code{\link{create_dataset}}).}
 
-\item{theme}{ggplot2 theme to be used for plotting.}
+\item{groupby}{If not \code{NULL}, the name of a Map variable used to
+group samples. There is one line per group.}
 
-\item{variable.name}{x-axis label in the plot.}
+\item{sortby}{If not \code{NULL}, a group (a value of \code{groupby}) or,
+without \code{groupby}, a sample ID. Taxa are ranked by their value in
+it.}
 
-\item{value.name}{y-axis label in the plot.}
+\item{FUN}{Function used to summarize the abundances of the samples in
+each group, and of all samples for the default ranking. It must take a
+numeric vector and return a single value. Must be \code{mean} when
+\code{poisson_ci = TRUE}.}
 
-\item{FUN}{Function to use to aggregate samples according to groupby}
+\item{poisson_ci}{Logical. Whether to add Poisson confidence intervals.}
 
-\item{Dat}{A Dataset object.}
+\item{conf_level}{Confidence level of the intervals, between 0 and 1.}
+
+\item{ci_method}{Interval method: "exact" (default) or "normal". See
+Details.}
+
+\item{alpha}{Transparency of the interval ribbons.}
+
+\item{theme}{ggplot2 theme to add to the plot.}
+
+\item{variable.name}{Name of the taxon column in the plot data.}
+
+\item{value.name}{Name of the abundance column in the plot data, used as
+the y-axis label.}
 }
 \value{
-A ggplot2 plot.
+A ggplot2 object. Its data has one row per taxon and line, with
+columns \code{Rank}, \code{variable.name}, the group (named as
+\code{groupby}, or \code{sample_id} without it), \code{value.name}, and
+\code{lower} and \code{upper} when \code{poisson_ci = TRUE}.
 }
 \description{
-Make a rank abundance plot from a Dataset object.
+Plots the abundance of taxa against their rank, with one line per sample
+or per group of samples, optionally with Poisson confidence intervals.
+}
+\details{
+The Dataset method does the work. The default method takes an abundance
+table (a tibble with a \code{taxon_id} column, or a matrix with taxa as
+rows and samples as columns) and optional sample metadata (\code{Map}),
+builds a Dataset with \code{\link{create_dataset}}, which checks that they
+are consistent, and calls the Dataset method.
+
+\strong{Lines.} Without \code{groupby} there is one line per sample,
+showing its abundances. With \code{groupby}, samples are grouped by that
+Map variable and there is one line per group, showing \code{FUN} (the
+mean by default) of the abundances of the samples in the group (see
+\code{\link{collapse_matrix}}).
+
+\strong{Ranks.} All lines share one ranking of the taxa, shown on the
+x-axis (1 is the most abundant). If \code{sortby} is given, taxa are
+ranked by decreasing value in that group (or in that sample when there is
+no \code{groupby}); otherwise by decreasing \code{FUN} over all samples.
+Ties keep the Dataset order. The taxon names are kept in the plot data, in
+the column \code{variable.name}.
+
+\strong{Poisson intervals.} With \code{poisson_ci = TRUE} each line shows
+the mean abundance of its group, and a ribbon shows a confidence interval
+for it, assuming that the total count of a taxon in a group follows a
+Poisson distribution. For a group of \eqn{N} samples with total count
+\eqn{x}, and \eqn{a = 1 -} \code{conf_level}, the interval is:
+\describe{
+\item{\code{"exact"}}{(default) the exact (Garwood) interval,
+\eqn{[\chi^2_{a/2}(2x)/2, \chi^2_{1-a/2}(2x+2)/2] / N}, with lower bound
+0 when \eqn{x = 0}. The same as \code{\link[stats]{poisson.test}}.}
+\item{\code{"normal"}}{the normal approximation
+\eqn{(x \pm z_{1-a/2}\sqrt{x}) / N}, with the lower bound truncated at 0.
+This is the interval of the old \code{plotgg_rankabun2} (which always used
+95\%).}
+}
+Intervals require counts (non-negative integers), and \code{FUN} must be
+\code{mean}. IMPORTANT: there is no guarantee that the Poisson
+distribution describes the data (counts are often overdispersed), so the
+intervals are only descriptive and should not be used for inference.
+
+This function replaces \code{plotgg_rankabun2}, which still works but is
+deprecated (see \code{\link{AMOR-deprecated}}).
 }
 \examples{
 data(Rhizo)
 data(Rhizo.map)
-data(Rhizo.tax)
-Dat <- create_dataset(Rhizo,Rhizo.map,Rhizo.tax)
+Dat <- create_dataset(Rhizo, Rhizo.map)
 
-plotgg_rankabun(Tab = Dat$Tab)
-plotgg_rankabun(Tab = Dat$Tab, Map = Dat$Map,groupby = "fraction",sortby = "Soil")
-
+# One line per sample
 plotgg_rankabun(Dat)
-plotgg_rankabun(Dat, groupby = "fraction", sortby = "E")
+
+# Mean per fraction, taxa ranked by their mean in soil
+plotgg_rankabun(Dat, groupby = "fraction", sortby = "Soil")
+
+# With exact 95\% Poisson intervals for the means
+plotgg_rankabun(Dat, groupby = "fraction", sortby = "Soil",
+                poisson_ci = TRUE)
+
+# With 99\% intervals from the normal approximation
+plotgg_rankabun(Dat, groupby = "fraction", sortby = "E",
+                poisson_ci = TRUE, conf_level = 0.99,
+                ci_method = "normal")
+
+# Medians instead of means
+plotgg_rankabun(Dat, groupby = "accession", FUN = median)
+
+# The default method takes the tables directly; Tab can be a tibble ...
+plotgg_rankabun(Rhizo)
+plotgg_rankabun(Rhizo, Rhizo.map, groupby = "fraction")
+
+# ... or a matrix with taxa as rows
+mat <- as.matrix(Rhizo[, -1])
+rownames(mat) <- Rhizo$taxon_id
+plotgg_rankabun(mat)
+
+# The result is a ggplot2 object that can be modified, e.g. a log scale
+# (log1p keeps zero abundances)
+plotgg_rankabun(Dat, groupby = "fraction", poisson_ci = TRUE) +
+  ggplot2::scale_y_continuous(transform = "log1p")
 }
 \seealso{
-\link{plotgg_rankabun2}
+\code{\link{taxogram}}, \code{\link{collapse_matrix}},
+\code{\link{create_dataset}}
 }
 \author{
 Sur Herrera Paredes
