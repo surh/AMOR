@@ -86,14 +86,7 @@ rarefaction <- function(x, ...) UseMethod("rarefaction")
 #' @method rarefaction default
 #' @export
 rarefaction.default <- function(x, sample, Map = NULL, Tax = NULL, ...){
-  if(is.matrix(x)){
-    if(is.null(rownames(x)) || is.null(colnames(x))){
-      stop("ERROR: a matrix x must have row (taxa) and column (samples) ",
-           "names.", call. = FALSE)
-    }
-    x <- .matrix_to_tab(x)
-  }
-  Dat <- create_dataset(Tab = x, Map = Map, Tax = Tax)
+  Dat <- .tab_to_dataset(x, Map = Map, Tax = Tax)
   rarefaction.Dataset(Dat, sample = sample, ...)
 }
 
@@ -124,12 +117,14 @@ rarefaction.Dataset <- function(x, sample, ...){
          "sample).", call. = FALSE)
   }
 
-  nm <- rownames(m)
+  # One element per read, with the row of its taxon. sample.int draws the
+  # same reads as sample() did on the taxon names, so seeds give the same
+  # result as before
+  taxon_rows <- seq_len(nrow(m))
   for(i in seq_len(ncol(m))){
-    reads <- sample(rep(nm, times = m[, i]), sample[i])
-    counts <- table(reads)
-    m[, i] <- 0
-    m[names(counts), i] <- counts
+    reads <- rep.int(taxon_rows, m[, i])
+    reads <- reads[sample.int(length(reads), sample[i])]
+    m[, i] <- tabulate(reads, nbins = nrow(m))
   }
 
   create_dataset(Tab = .matrix_to_tab(m), Map = x$Map, Tax = x$Tax)
