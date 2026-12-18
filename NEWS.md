@@ -1,4 +1,4 @@
-# AMOR 0.3-2 (dev)
+# AMOR 0.4-0
 Code review: bug fixes, less duplicated code and faster internals. No new
 functionality.
 

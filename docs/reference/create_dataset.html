@@ -19,7 +19,7 @@ creates a Dataset object."><!-- mathjax --><script src="https://cdnjs.cloudflare
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">AMOR</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.3-0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.4-0</span>
       </span>
     </div>
 
@@ -86,8 +86,8 @@ creates a Dataset object.</p>
 <dd><p>A tibble (or data.frame) of S rows and N + 1 columns, where S
 is the number of different taxa (OTUs, taxonomic levels, etc.) and N is
 the number of samples. It must have a <code>taxon_id</code> column with the
-taxon IDs; every other column must be numeric and is named by its
-sample ID.</p></dd>
+taxon IDs; every other column must be numeric, without missing values,
+and is named by its sample ID.</p></dd>
 
 
 <dt id="arg-map">Map<a class="anchor" aria-label="anchor" href="#arg-map"></a></dt>
@@ -190,7 +190,7 @@ accessed (and replaced) as either <code>Dat$Map</code> or <code>Dat$Meta</code>.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Samples: D1,D2,D3,D10,D57...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Taxa: OTU_14834,OTU_18567,OTU_14402,OTU_14822,OTU_16757...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Variables: soil,accession,fraction,plate...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Variables: soil,accession,fraction,plate</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   The most abundant taxon is (are): OTU_14834</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   The highest abundance is: 1046</span>
