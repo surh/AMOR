@@ -58,6 +58,15 @@ collapse_matrix <- function(x, groups, dim = 1, FUN = sum){
   groups <- droplevels(factor(groups))
   other <- (dim %% 2) + 1
 
+  if(identical(FUN, sum) && is.numeric(x)){
+    # Fast path for the default: rowsum gives the same result, with groups
+    # in the order of their levels
+    if(dim == 1){
+      return(rowsum(x, groups))
+    }
+    return(t(rowsum(t(x), groups)))
+  }
+
   Tab.collapsed <- apply(x, other, function(v) tapply(v, INDEX = groups, FUN = FUN))
   # apply simplifies to a vector when there is a single group, so we
   # always rebuild the matrix with explicit dimensions
@@ -128,11 +137,13 @@ collapse_matrix <- function(x, groups, dim = 1, FUN = sum){
   groups <- droplevels(factor(groups))
   first <- match(levels(groups), groups)
 
+  idx <- split(seq_along(groups), groups)
+
   res <- tibble::tibble(id = levels(groups))
   colnames(res) <- id_col
   for(col in setdiff(colnames(df), id_col)){
     v <- df[[col]]
-    constant <- all(vapply(split(seq_along(v), groups), function(i){
+    constant <- all(vapply(idx, function(i){
       length(unique(v[i])) == 1
     }, logical(1)))
     if(constant){
