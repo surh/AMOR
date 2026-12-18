@@ -114,6 +114,30 @@ test_that("QIIME 2 taxonomy and metadata files are read", {
                    c("one", "two"))
 })
 
+test_that("comment lines before the header are skipped", {
+  f <- write_lines(c("# a comment", "taxon\tS1\tS2", "a\t1\t2"))
+  res <- read_dataset(f, format = "tsv")
+  expect_identical(samples(res), c("S1", "S2"))
+  mf <- write_lines(c("# a comment", "sample-id\tx", "S1\t1", "S2\t2"))
+  res <- read_dataset(f, format = "tsv", map_file = mf)
+  expect_identical(res$Map$x, c(1, 2))
+  # A QIIME 1 header followed by comment lines with several fields
+  mf2 <- write_lines(c("#SampleID\tDescription", "#comment\tline",
+                       "S1\tone", "S2\ttwo"))
+  res <- read_dataset(f, format = "tsv", map_file = mf2)
+  expect_identical(res$Map$Description, c("one", "two"))
+})
+
+test_that("codes that would change as logicals stay character", {
+  f <- write_lines(c("taxon\tS1\tS2", "a\t1\t2"))
+  mf <- write_lines(c("id\tsex\tgrp\tflag", "S1\tF\tT\tTRUE",
+                      "S2\tF\tT\tFALSE"))
+  res <- read_dataset(f, format = "tsv", map_file = mf)
+  expect_identical(res$Map$sex, c("F", "F"))
+  expect_identical(res$Map$grp, c("T", "T"))
+  expect_identical(res$Map$flag, c(TRUE, FALSE))
+})
+
 test_that("mothur files round trip and are read with labels", {
   f <- withr::local_tempfile(fileext = ".shared")
   tf <- withr::local_tempfile(fileext = ".cons.taxonomy")

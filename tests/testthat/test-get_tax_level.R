@@ -13,11 +13,17 @@ test_that("tibble, vector and Dataset inputs give the same result", {
                    c("a", "a", "A", "unclassified"))
 })
 
-test_that("custom separator works", {
-  expect_identical(get_tax_level(c("a|b|c", "x"), level = 2, sepchar = "\\|"),
-                   c("a\\|b", "unclassified"))
-  expect_identical(get_tax_level(c("a.b.c"), level = 2, sepchar = "[.]"),
-                   "a[.]b")
+test_that("custom separator works and is not a regular expression", {
+  expect_identical(get_tax_level(c("a|b|c", "x"), level = 2, sepchar = "|"),
+                   c("a|b", "unclassified"))
+  expect_identical(get_tax_level(c("a.b.c"), level = 2, sepchar = "."),
+                   "a.b")
+  tab3 <- tibble::tibble(taxon_id = c("t1", "t2"), s1 = c(1, 2))
+  tax3 <- tibble::tibble(taxon_id = c("t1", "t2"),
+                         Taxonomy = c("k__B|p__X|g__1", "k__B|p__X|g__2"))
+  Dat3 <- collapse_by_taxonomy(create_dataset(tab3, Tax = tax3), level = 2,
+                               sepchar = "|")
+  expect_identical(taxa(Dat3), "k__B|p__X")
 })
 
 test_that("invalid inputs are rejected", {

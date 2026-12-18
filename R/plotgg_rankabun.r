@@ -124,14 +124,7 @@ plotgg_rankabun <- function(...) UseMethod("plotgg_rankabun")
 #' @method plotgg_rankabun default
 #' @export
 plotgg_rankabun.default <- function(Tab, Map = NULL, ...){
-  if(is.matrix(Tab)){
-    if(is.null(rownames(Tab)) || is.null(colnames(Tab))){
-      stop("ERROR: a matrix Tab must have row (taxa) and column (samples) ",
-           "names.", call. = TRUE)
-    }
-    Tab <- .matrix_to_tab(Tab)
-  }
-  Dat <- create_dataset(Tab = Tab, Map = Map)
+  Dat <- .tab_to_dataset(Tab, Map = Map)
   plotgg_rankabun.Dataset(Dat = Dat, ...)
 }
 

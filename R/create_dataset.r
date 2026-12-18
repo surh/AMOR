@@ -32,8 +32,8 @@
 #' @param Tab A tibble (or data.frame) of S rows and N + 1 columns, where S
 #' is the number of different taxa (OTUs, taxonomic levels, etc.) and N is
 #' the number of samples. It must have a \code{taxon_id} column with the
-#' taxon IDs; every other column must be numeric and is named by its
-#' sample ID.
+#' taxon IDs; every other column must be numeric, without missing values,
+#' and is named by its sample ID.
 #' @param Map Optional tibble (or data.frame) of N rows, where N is the
 #' number of samples. It must have a \code{sample_id} column whose values
 #' correspond to the sample columns in \code{Tab}. Every other column is a
@@ -119,6 +119,11 @@ create_dataset <- function(Tab = NULL, Map = NULL, Tax = NULL, Meta = NULL){
          "Non-numeric columns: ", .format_ids(sample_ids[!is_num]),
          call. = FALSE)
   }
+  has_na <- vapply(Tab[, sample_ids, drop = FALSE], anyNA, logical(1))
+  if(any(has_na)){
+    stop("ERROR: Tab contains missing values (NA) in sample(s): ",
+         .format_ids(sample_ids[has_na]), call. = FALSE)
+  }
 
   # Sample metadata
   if(!is.null(Map)){
@@ -192,9 +197,6 @@ create_dataset <- function(Tab = NULL, Map = NULL, Tax = NULL, Meta = NULL){
 #' @param ... Ignored.
 #' @export
 print.Dataset <- function(x, ...){
-  if(!inherits(x, "Dataset")){
-    stop("ERROR: Must pass a Dataset object.", call. = TRUE)
-  }
   cat("A Dataset object:\n")
 
   nsamples <- length(samples(x))
@@ -206,13 +208,20 @@ print.Dataset <- function(x, ...){
     cat("  There are ", nvars, " metadata variables\n", sep = "")
   }
 
-  cat("\n  Samples: ", paste(samples(x)[1:min(5, nsamples)], collapse = ","),
-      "...\n", sep = "")
-  cat("  Taxa: ", paste(taxa(x)[1:min(5, ntaxa)], collapse = ","),
-      "...\n", sep = "")
+  # First IDs, with "..." when there are more
+  first_ids <- function(ids){
+    paste0(paste(utils::head(ids, 5), collapse = ","),
+           if(length(ids) > 5) "..." else "")
+  }
+  cat("\n  Samples: ", first_ids(samples(x)), "\n", sep = "")
+  if(ntaxa > 0){
+    cat("  Taxa: ", first_ids(taxa(x)), "\n", sep = "")
+  }
   if(nvars > 0){
-    cat("  Variables: ", paste(variables(x)[1:min(5, nvars)], collapse = ","),
-        "...\n", sep = "")
+    cat("  Variables: ", first_ids(variables(x)), "\n", sep = "")
+  }
+  if(ntaxa == 0){
+    return(invisible(x))
   }
 
   # Most relevant taxa
@@ -456,14 +465,7 @@ plotgg.default <- function(x, Map = NULL, ...){
     stop("ERROR: plotting an abundance table requires its sample metadata ",
          "(Map).", call. = FALSE)
   }
-  if(is.matrix(x)){
-    if(is.null(rownames(x)) || is.null(colnames(x))){
-      stop("ERROR: a matrix must have row (taxa) and column (samples) ",
-           "names.", call. = FALSE)
-    }
-    x <- .matrix_to_tab(x)
-  }
-  Dat <- create_dataset(Tab = x, Map = Map)
+  Dat <- .tab_to_dataset(x, Map = Map)
   plotgg.Dataset(Dat, ...)
 }
 

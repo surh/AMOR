@@ -104,15 +104,7 @@ collapse_by_taxonomy.default <- function(Tab, Tax = NULL, Group = NULL,
                                          level = 4, FUN = sum,
                                          sepchar = ";", ...){
   is_mat <- is.matrix(Tab)
-  if(is_mat){
-    if(is.null(rownames(Tab)) || is.null(colnames(Tab))){
-      stop("ERROR: a matrix Tab must have row (taxa) and column (samples) ",
-           "names.", call. = TRUE)
-    }
-    Tab <- .matrix_to_tab(Tab)
-  }
-
-  Dat <- create_dataset(Tab = Tab, Tax = Tax)
+  Dat <- .tab_to_dataset(Tab, Tax = Tax)
   res <- collapse_by_taxonomy.Dataset(Dat = Dat, Group = Group,
                                       level = level, FUN = FUN,
                                       sepchar = sepchar)

@@ -121,13 +121,8 @@ summary.PCO <- function(object, ...){
 
 #' @export
 print.summary.PCO <- function(x, digits = 2, n = 5, ...){
-  cat("Principal Coordinate Analysis:\n")
-  cat("\t", x$ncomponents, " Components\n\n")
-
-  tab <- x$vartab[1:min(n, nrow(x$vartab)), ]
-  tab[, 2:3] <- round(tab[, 2:3], digits = digits)
-  print(tab)
-  invisible(x)
+  .print_ordination_summary(x, "Principal Coordinate Analysis",
+                            digits = digits, n = n)
 }
 
 #' @export

@@ -118,14 +118,7 @@ taxogram <- function(...) UseMethod("taxogram")
 #' @method taxogram default
 #' @export
 taxogram.default <- function(Tab, Map = NULL, Tax = NULL, ...){
-  if(is.matrix(Tab)){
-    if(is.null(rownames(Tab)) || is.null(colnames(Tab))){
-      stop("ERROR: a matrix Tab must have row (taxa) and column (samples) ",
-           "names.", call. = TRUE)
-    }
-    Tab <- .matrix_to_tab(Tab)
-  }
-  Dat <- create_dataset(Tab = Tab, Map = Map, Tax = Tax)
+  Dat <- .tab_to_dataset(Tab, Map = Map, Tax = Tax)
   taxogram.Dataset(Dat = Dat, ...)
 }
 

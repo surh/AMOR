@@ -105,14 +105,7 @@ pool_samples <- function(x, ...) UseMethod("pool_samples")
 #' @export
 pool_samples.default <- function(x, groups, FUN = sum, Map = NULL,
                                  Tax = NULL, ...){
-  if(is.matrix(x)){
-    if(is.null(rownames(x)) || is.null(colnames(x))){
-      stop("ERROR: a matrix x must have row (taxa) and column (samples) ",
-           "names.", call. = FALSE)
-    }
-    x <- .matrix_to_tab(x)
-  }
-  Dat <- create_dataset(Tab = x, Map = Map, Tax = Tax)
+  Dat <- .tab_to_dataset(x, Map = Map, Tax = Tax)
   pool_samples.Dataset(Dat, groups = groups, FUN = FUN, ...)
 }
 

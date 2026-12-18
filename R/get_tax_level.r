@@ -67,7 +67,7 @@ get_tax_level.default <- function(Tax, level = 4, sepchar = ";", ...){
     stop("ERROR: level must be a single positive integer.", call. = TRUE)
   }
 
-  tax <- strsplit(as.character(tax), split = sepchar)
+  tax <- strsplit(as.character(tax), split = sepchar, fixed = TRUE)
   vapply(tax, function(vector){
     if(length(vector) >= level && !anyNA(vector)){
       paste(vector[1:level], collapse = sepchar)
