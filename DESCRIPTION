@@ -1,9 +1,9 @@
 Package: AMOR
 Type: Package
 Title: Abundance Matrix Operations in R
-Version: 0.3-0
+Version: 0.3-1
 Depends:
-    R (>= 3.5.0),
+    R (>= 4.0.0),
     ggplot2(>= 3.5.0),
     ggdendro(>= 0.1-15),
     grid(>= 3.0.2)
@@ -20,7 +20,7 @@ Suggests:
     knitr,
     rmarkdown
 VignetteBuilder: knitr
-Date: 2026-12-16
+Date: 2026-12-17
 Authors@R: c(person("Sur", "Herrera Paredes",
                     role = c("aut", "cre"),
 		    email = "sur@liigh.unam.mx",

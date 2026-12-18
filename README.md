@@ -1,6 +1,6 @@
 # Abundance Matrix Operations in R
 
-[![DOI](https://zenodo.org/badge/10928/surh/AMOR.svg)](https://zenodo.org/badge/latestdoi/10928/surh/AMOR) [![Build Status](https://travis-ci.org/surh/AMOR.svg?branch=master)](https://travis-ci.org/surh/AMOR)
+[![DOI](https://zenodo.org/badge/github/30568340.svg)](https://doi.org/10.5281/zenodo.593386) [![R-CMD-check](https://github.com/surh/AMOR/actions/workflows/R-CMD-check.yaml/badge.svg?branch=master)](https://github.com/surh/AMOR/actions/workflows/R-CMD-check.yaml) [![Coverage](https://raw.githubusercontent.com/surh/AMOR/badges/coverage-master.svg)](https://github.com/surh/AMOR/actions/workflows/test-coverage-badge.yaml)
 
 Visit the [package's website](https://surh.github.io/AMOR/).
 
@@ -28,7 +28,11 @@ devtools::install_github("surh/AMOR",ref = "dev")
 
 Status of the develpment version can be seen below:
 
-[![Build Status](https://travis-ci.org/surh/AMOR.svg?branch=dev)](https://travis-ci.org/surh/AMOR)
+[![R-CMD-check](https://github.com/surh/AMOR/actions/workflows/R-CMD-check.yaml/badge.svg?branch=dev)](https://github.com/surh/AMOR/actions/workflows/R-CMD-check.yaml) [![Coverage](https://raw.githubusercontent.com/surh/AMOR/badges/coverage-dev.svg)](https://github.com/surh/AMOR/actions/workflows/test-coverage-badge.yaml)
+
+# Getting started
+
+Check out the [introductory vignette](https://surh.github.io/AMOR/articles/AMOR.html).
 
 # AI use disclaimer
 
