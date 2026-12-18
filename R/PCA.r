@@ -127,7 +127,14 @@ summary.PCA <- function(object, ...){
 
 #' @export
 print.summary.PCA <- function(x, digits = 2, n = 5, ...){
-  cat("Principal Component Analysis:\n")
+  .print_ordination_summary(x, "Principal Component Analysis",
+                            digits = digits, n = n)
+}
+
+# Print the summary of a PCA or PCO object: a title, the number of
+# components and the variance explained by the first n
+.print_ordination_summary <- function(x, title, digits, n){
+  cat(title, ":\n", sep = "")
   cat("\t", x$ncomponents, " Components\n\n")
 
   tab <- x$vartab[1:min(n, nrow(x$vartab)), ]
