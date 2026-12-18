@@ -94,10 +94,5 @@ plotgg <- function(x, ...) UseMethod("plotgg")
   p + geom_point(mapping = mapping, size = point_size) +
     xlab(paste0(components[1], " (", var[1], "%)")) +
     ylab(paste0(components[2], " (", var[2], "%)")) +
-    theme(axis.text = element_text(color = "black"),
-          axis.title = element_text(face = "bold"),
-          panel.background = element_rect(color = "black", linewidth = 3,
-                                          fill = NA),
-          panel.grid = element_blank(),
-          legend.key = element_blank())
+    theme_blackbox()
 }

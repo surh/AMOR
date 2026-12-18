@@ -43,5 +43,3 @@ theme_blackbox <- function(border.size = 3){
         panel.grid = element_blank(),
         legend.key = element_blank())
 }
-  
-  

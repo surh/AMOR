@@ -124,14 +124,7 @@ subset_dataset.Dataset <- function(x, samples, taxa, drop = FALSE,
 #' @export
 subset_dataset.default <- function(x, samples, taxa, Map = NULL, Tax = NULL,
                                    drop = FALSE, clean = FALSE, ...){
-  if(is.matrix(x)){
-    if(is.null(rownames(x)) || is.null(colnames(x))){
-      stop("ERROR: a matrix x must have row (taxa) and column (samples) ",
-           "names.", call. = FALSE)
-    }
-    x <- .matrix_to_tab(x)
-  }
-  Dat <- create_dataset(Tab = x, Map = Map, Tax = Tax)
+  Dat <- .tab_to_dataset(x, Map = Map, Tax = Tax)
   .subset_exprs(Dat,
                 samples = if(missing(samples)) NULL else substitute(samples),
                 taxa = if(missing(taxa)) NULL else substitute(taxa),

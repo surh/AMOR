@@ -76,13 +76,7 @@ normalize <- function(Dat, norm = NULL, scale = 1){
     what <- "total abundance"
     hint <- " Remove samples without counts first, e.g. with clean()."
   }else if(length(norm) == 1 && is.character(norm)){
-    if(is.null(Dat$Map)){
-      stop("ERROR: norm refers to a Map variable, but the Dataset has no ",
-           "Map.", call. = TRUE)
-    }
-    if(!(norm %in% variables(Dat))){
-      stop("ERROR: variable '", norm, "' not found in Map.", call. = TRUE)
-    }
+    .check_map_vars(Dat, norm, "norm")
     what <- paste0("value of '", norm, "'")
     norm <- Dat$Map[[norm]]
     if(!is.numeric(norm)){

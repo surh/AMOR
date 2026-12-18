@@ -153,8 +153,7 @@ read_dataset <- function(file, format = c("qiime", "tsv", "csv", "mothur",
   # Abundance table and, for some formats, an in-table taxonomy
   Tax <- NULL
   if(format %in% c("qiime", "tsv", "csv")){
-    df <- .read_text_table(file, sep = if(format == "csv") "," else "\t",
-                           qiime = format == "qiime")
+    df <- .read_text_table(file, sep = if(format == "csv") "," else "\t")
     tax_col <- .find_tax_column(df, taxonomy)
     if(!is.null(tax_col)){
       if(!is.null(tax_file)){
@@ -206,11 +205,12 @@ read_dataset <- function(file, format = c("qiime", "tsv", "csv", "mothur",
 }
 
 # Read a delimited table with a header as a tibble of character columns.
-# Leading "#" lines are skipped; with qiime = TRUE the last of them is the
-# header (e.g. "#OTU ID ..."). With skip_comments = TRUE, "#" lines after
-# the header are skipped as well (e.g. "#q2:types").
-.read_text_table <- function(file, sep = "\t", qiime = FALSE,
-                             skip_comments = FALSE){
+# The header is the first leading "#" line with several fields (e.g.
+# "#OTU ID\tS1" or "#SampleID\t..."), otherwise the first non-comment line;
+# leading "#" lines before it are skipped (e.g. "# Constructed from biom
+# file"). With skip_comments = TRUE, "#" lines after the header are skipped
+# as well (e.g. "#q2:types").
+.read_text_table <- function(file, sep = "\t", skip_comments = FALSE){
   lines <- readLines(file, warn = FALSE)
   lines <- lines[nzchar(trimws(lines))]
   comment <- startsWith(lines, "#")
@@ -218,12 +218,8 @@ read_dataset <- function(file, format = c("qiime", "tsv", "csv", "mothur",
   if(is.na(first)){
     stop("ERROR: no data found in '", file, "'.", call. = FALSE)
   }
-  header <- 1
-  if(qiime){
-    # The header is the last comment line if it has several fields
-    # (e.g. "#OTU ID\tS1"), otherwise the first non-comment line
-    header <- if(first > 1 && grepl("\t", lines[first - 1])) first - 1 else first
-  }
+  fields <- grepl(sep, lines[seq_len(first - 1)], fixed = TRUE)
+  header <- if(any(fields)) which(fields)[1] else first
   lines <- lines[header:length(lines)]
   if(skip_comments){
     lines <- lines[c(TRUE, !startsWith(lines[-1], "#"))]
@@ -245,14 +241,17 @@ read_dataset <- function(file, format = c("qiime", "tsv", "csv", "mothur",
 }
 
 # Convert every column but the first from character to its natural type.
-# Numbers are read as doubles, and only when they are written back exactly
-# the same (so codes like "01" stay character).
+# Numbers are read as doubles. Columns are converted only when their values
+# are written back exactly the same (so codes like "01" or "F" stay
+# character).
 .convert_columns <- function(df){
   for(j in seq_len(ncol(df))[-1]){
     v <- df[[j]]
     conv <- utils::type.convert(v, as.is = TRUE, na.strings = c("NA", ""))
-    if(is.numeric(conv)){
-      conv <- as.numeric(conv)
+    if(!is.character(conv)){
+      if(is.numeric(conv)){
+        conv <- as.numeric(conv)
+      }
       ok <- is.na(conv) | .format_column(conv) == v
       if(!all(ok)){
         conv <- v
@@ -368,7 +367,6 @@ read_dataset <- function(file, format = c("qiime", "tsv", "csv", "mothur",
 }
 
 .read_tax_file <- function(file, format){
-  .check_file(file, "tax_file")
   if(format == "dada2" && grepl("\\.rds$", file, ignore.case = TRUE)){
     m <- readRDS(file)
     if(!is.matrix(m) || is.null(rownames(m))){
@@ -401,7 +399,6 @@ read_dataset <- function(file, format = c("qiime", "tsv", "csv", "mothur",
 }
 
 .read_map_file <- function(file){
-  .check_file(file, "map_file")
   Map <- .convert_columns(.read_text_table(file, sep = .sep_from_ext(file),
                                            skip_comments = TRUE))
   colnames(Map)[1] <- "sample_id"

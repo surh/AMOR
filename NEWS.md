@@ -1,3 +1,38 @@
+# AMOR 0.3-2 (dev)
+Code review: bug fixes, less duplicated code and faster internals. No new
+functionality.
+
+1. **Possible breaking change:** `get_tax_level` (and so `collapse_by_taxonomy`
+and `taxogram`) now treats `sepchar` as a literal string instead of a regular
+expression. Separators like `"|"` (e.g. MetaPhlAn) or `"."` now work; escaped
+separators like `"\\|"` must be replaced by the plain character.
+2. **Possible breaking change:** `create_dataset` now rejects missing values
+(`NA`) in `Tab`, naming the affected samples. Previously they were accepted,
+but `clean` (and so `filter_dataset` and `subset_dataset(clean = TRUE)`)
+failed with an unclear error. `read_dataset` on a table with blank or "NA"
+counts now stops with this error.
+3. `read_dataset` no longer converts metadata or taxonomy columns to logical
+when their values would change (e.g. a column of "F" or "T" codes stays
+character), as already documented. "TRUE"/"FALSE" columns are still logical.
+4. `read_dataset` now skips comment lines before the header of "tsv" and
+"csv" tables and of `map_file`, instead of failing with an unclear error.
+5. `print.Dataset` no longer prints `NA` and warnings for a Dataset without
+taxa, and only adds "..." when there are more than five IDs.
+6. The default methods of `plotgg`, `collapse_by_taxonomy`, `pool_samples`,
+`rarefaction`, `subset_dataset`, `heatgg`, `plotgg_rankabun`, `taxogram` and
+`write_dataset` share one internal helper to build a Dataset from a tibble or
+matrix, with the same error message for matrices without names.
+7. `plotgg.PCA` and `plotgg.PCO` use `theme_blackbox`, and `normalize` uses
+the common check for Map variables (its error when the Dataset has no Map is
+reworded). `print.summary.PCA` and `print.summary.PCO` share one internal
+printer. Minor internal cleanups in `read_dataset` and `write_dataset`.
+8. `collapse_matrix` uses `rowsum` when `FUN = sum` (the default), which is
+much faster for large tables and gives identical results. This also speeds up
+`collapse_by_taxonomy`, `pool_samples`, `taxogram` and `plotgg_rankabun`.
+9. `rarefaction` is faster and uses less memory. Results are identical to
+previous versions for the same seed.
+10. Regression tests for the fixes above.
+
 # AMOR 0.3-1
 1. Updating zenodo badge.
 2. Updating TODO list.
