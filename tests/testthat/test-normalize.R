@@ -49,7 +49,8 @@ test_that("works without Map or Tax when normalizing by totals", {
 
 test_that("invalid inputs are rejected", {
   expect_error(normalize(tab), "class Dataset")
-  expect_error(normalize(create_dataset(tab), norm = "dna"), "has no Map")
+  expect_error(normalize(create_dataset(tab), norm = "dna"),
+               "requires a Dataset with Map")
   expect_error(normalize(Dat, norm = "weight"), "not found in Map")
   expect_error(normalize(Dat, norm = "group"), "must be numeric")
   expect_error(normalize(Dat, norm = c(1, 2)), "number of samples \\(3\\)")

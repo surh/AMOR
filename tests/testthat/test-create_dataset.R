@@ -29,6 +29,23 @@ test_that("example data builds a Dataset", {
   expect_output(print(Dat), "129 taxa in 69 samples")
 })
 
+test_that("missing abundances are rejected", {
+  tab_na <- tibble::tibble(taxon_id = c("a", "b"), S1 = c(NA, 1),
+                           S2 = c(1, 1))
+  expect_error(create_dataset(tab_na), "missing values \\(NA\\).*S1")
+})
+
+test_that("print works with few or no taxa", {
+  small <- create_dataset(tibble::tibble(taxon_id = c("a", "b"),
+                                         S1 = c(1, 0), S2 = c(0, 3)))
+  out <- capture.output(print(small))
+  expect_true(any(grepl("Samples: S1,S2$", out)))
+  env <- new.env()
+  data("Rhizo", package = "AMOR", envir = env)
+  expect_no_warning(out0 <- capture.output(print(create_dataset(env$Rhizo[0, ]))))
+  expect_true(any(grepl("0 taxa in 69 samples", out0)))
+})
+
 test_that("Meta is a synonym of Map stored once", {
   Dat <- create_dataset(tab, Meta = map)
   expect_identical(Dat$Meta, Dat$Map)
