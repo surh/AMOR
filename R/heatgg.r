@@ -133,14 +133,7 @@ heatgg <- function(...) UseMethod("heatgg")
 #' @method heatgg default
 #' @export
 heatgg.default <- function(Tab, Map = NULL, ...){
-  if(is.matrix(Tab)){
-    if(is.null(rownames(Tab)) || is.null(colnames(Tab))){
-      stop("ERROR: a matrix Tab must have row (taxa) and column (samples) ",
-           "names.", call. = TRUE)
-    }
-    Tab <- .matrix_to_tab(Tab)
-  }
-  Dat <- create_dataset(Tab = Tab, Map = Map)
+  Dat <- .tab_to_dataset(Tab, Map = Map)
   heatgg.Dataset(Dat = Dat, ...)
 }
 
