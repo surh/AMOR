@@ -94,14 +94,7 @@ write_dataset <- function(x, file, format = c("qiime", "tsv", "csv",
                           label = "userLabel"){
   format <- match.arg(format)
   if(!inherits(x, "Dataset")){
-    if(is.matrix(x)){
-      if(is.null(rownames(x)) || is.null(colnames(x))){
-        stop("ERROR: a matrix x must have row (taxa) and column (samples) ",
-             "names.", call. = FALSE)
-      }
-      x <- .matrix_to_tab(x)
-    }
-    x <- create_dataset(Tab = x)
+    x <- .tab_to_dataset(x)
   }
   if(!is.logical(taxonomy) || length(taxonomy) != 1 || is.na(taxonomy)){
     stop("ERROR: taxonomy must be TRUE or FALSE.", call. = FALSE)
@@ -161,7 +154,7 @@ write_dataset <- function(x, file, format = c("qiime", "tsv", "csv",
                             Taxonomy = ifelse(is.na(Tax$Taxonomy), NA,
                                               paste0(Tax$Taxonomy, ";")))
     }
-    .write_text_table(Tax, tax_file, sep = if(format == "csv") "," else "\t")
+    .write_text_table(Tax, tax_file, sep)
   }
 
   # Metadata
@@ -170,7 +163,7 @@ write_dataset <- function(x, file, format = c("qiime", "tsv", "csv",
     if(format == "qiime"){
       colnames(Map)[1] <- "sample-id"
     }
-    .write_text_table(Map, map_file, sep = if(format == "csv") "," else "\t")
+    .write_text_table(Map, map_file, sep)
   }
 
   invisible(file)
