@@ -160,14 +160,15 @@
   invisible(TRUE)
 }
 
-# Convert a Tab (tibble or matrix) and an optional Map into a Dataset
-.tab_to_dataset <- function(Tab, Map = NULL){
+# Convert a Tab (tibble or matrix with taxa as rows) and optional Map and
+# Tax into a Dataset
+.tab_to_dataset <- function(Tab, Map = NULL, Tax = NULL){
   if(is.matrix(Tab)){
     if(is.null(rownames(Tab)) || is.null(colnames(Tab))){
-      stop("ERROR: a matrix Tab must have row (taxa) and column (samples) ",
-           "names.", call. = FALSE)
+      stop("ERROR: an abundance matrix must have row (taxa) and column ",
+           "(samples) names.", call. = FALSE)
     }
     Tab <- .matrix_to_tab(Tab)
   }
-  create_dataset(Tab = Tab, Map = Map)
+  create_dataset(Tab = Tab, Map = Map, Tax = Tax)
 }
