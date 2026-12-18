@@ -25,8 +25,8 @@ create_dataset(Tab = NULL, Map = NULL, Tax = NULL, Meta = NULL)
 \item{Tab}{A tibble (or data.frame) of S rows and N + 1 columns, where S
 is the number of different taxa (OTUs, taxonomic levels, etc.) and N is
 the number of samples. It must have a \code{taxon_id} column with the
-taxon IDs; every other column must be numeric and is named by its
-sample ID.}
+taxon IDs; every other column must be numeric, without missing values,
+and is named by its sample ID.}
 
 \item{Map}{Optional tibble (or data.frame) of N rows, where N is the
 number of samples. It must have a \code{sample_id} column whose values
