@@ -1,4 +1,4 @@
-# AMOR 0.3-1 (dev)
+# AMOR 0.3-1
 1. Updating zenodo badge.
 2. Updating TODO list.
 3. Replaced Travis CI with GitHub Actions R-CMD-check workflow (r-lib/actions).
