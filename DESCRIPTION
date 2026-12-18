@@ -3,7 +3,7 @@ Type: Package
 Title: Abundance Matrix Operations in R
 Version: 0.3-0
 Depends:
-    R (>= 3.5.0),
+    R (>= 4.0.0),
     ggplot2(>= 3.5.0),
     ggdendro(>= 0.1-15),
     grid(>= 3.0.2)

@@ -3,6 +3,7 @@
 2. Updating TODO list.
 3. Replaced Travis CI with GitHub Actions R-CMD-check workflow (r-lib/actions).
 4. Added covr test coverage report and badge via GitHub Actions.
+5. Package now requires R >= 4.0.0 (dependencies no longer support R 3.x).
 
 # AMOR 0.3-0
 **Breaking change:** Dataset objects are now built from tibbles with explicit
