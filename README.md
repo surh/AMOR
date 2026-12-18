@@ -33,6 +33,10 @@ Status of the develpment version can be seen below:
 
 [![Coverage](https://raw.githubusercontent.com/surh/AMOR/badges/coverage-dev.svg)](https://github.com/surh/AMOR/actions/workflows/test-coverage-badge.yaml)
 
+# Getting started
+
+Check out the [introductory vignette](https://surh.github.io/AMOR/articles/AMOR.html).
+
 # AI use disclaimer
 
 The original code of this package was written by Sur Herrera Paredes.
